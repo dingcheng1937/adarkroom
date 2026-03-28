@@ -2,13 +2,19 @@ var World = {
   RADIUS: 30,
   VILLAGE_POS: [30, 30],
   TILE: {
+    EMPTY: 0,
+    BEACH: 1,       // 沙滩
+    JUNGLE: 2,      // 丛林
+    ROCKS: 3,       // 岩石区
+    SWAMP: 4,       // 沼泽
+    MOUNTAIN: 5,    // 山地
+    WATER: 6,       // 水域
+    DEEP_WATER: 7,  // 深水
+    // 地标保持字符
     VILLAGE: 'A',
     IRON_MINE: 'I',
     COAL_MINE: 'C',
     SULPHUR_MINE: 'S',
-    FOREST: ';',
-    FIELD: ',',
-    BARRENS: '.',
     ROAD: '#',
     HOUSE: 'H',
     CAVE: 'V',
@@ -18,11 +24,72 @@ var World = {
     SHIP: 'W',
     BOREHOLE: 'B',
     BATTLEFIELD: 'F',
-    SWAMP: 'M',
     CACHE: 'U',
     EXECUTIONER: 'X'
   },
   TILE_PROBS: {},
+
+  // 地形属性
+  TerrainProperties: {
+    [World?.TILE?.BEACH || 1]: {
+      name: _('沙滩'),
+      color: '#f4d03f',
+      moveCost: 1,
+      resources: ['shell', 'salvage'],
+      danger: 0.1,
+      visionBonus: 1
+    },
+    [World?.TILE?.JUNGLE || 2]: {
+      name: _('丛林'),
+      color: '#27ae60',
+      moveCost: 2,
+      resources: ['wood', 'fruit', 'medicine'],
+      danger: 0.3,
+      visionBonus: -1
+    },
+    [World?.TILE?.ROCKS || 3]: {
+      name: _('岩石区'),
+      color: '#7f8c8d',
+      moveCost: 2,
+      resources: ['stone', 'iron'],
+      danger: 0.2,
+      visionBonus: 0
+    },
+    [World?.TILE?.SWAMP || 4]: {
+      name: _('沼泽'),
+      color: '#5d6d7e',
+      moveCost: 3,
+      resources: ['medicine'],
+      danger: 0.5,
+      visionBonus: -1
+    },
+    [World?.TILE?.MOUNTAIN || 5]: {
+      name: _('山地'),
+      color: '#6c3483',
+      moveCost: 3,
+      resources: ['stone', 'iron', 'gem'],
+      danger: 0.3,
+      visionBonus: 2
+    },
+    [World?.TILE?.WATER || 6]: {
+      name: _('浅水'),
+      color: '#5dade2',
+      moveCost: 2,
+      resources: ['fish'],
+      danger: 0.1,
+      visionBonus: 0,
+      requires: 'raft'  // 需要木筏
+    },
+    [World?.TILE?.DEEP_WATER || 7]: {
+      name: _('深海'),
+      color: '#2471a3',
+      moveCost: 3,
+      resources: ['fish', 'salvage'],
+      danger: 0.4,
+      visionBonus: 0,
+      requires: 'boat'  // 需要船
+    }
+  },
   LANDMARKS: {},
   STICKINESS: 0.5, // 0 <= x <= 1
   LIGHT_RADIUS: 2,
@@ -130,10 +197,7 @@ var World = {
       options
     );
 
-    // Setup probabilities. Sum must equal 1.
-    World.TILE_PROBS[World.TILE.FOREST] = 0.15;
-    World.TILE_PROBS[World.TILE.FIELD] = 0.35;
-    World.TILE_PROBS[World.TILE.BARRENS] = 0.5;
+    // 地形概率设置已迁移到 getTerrainProbs 函数
 
     // Setpiece definitions
     World.LANDMARKS[World.TILE.OUTPOST] = { num: 0, minRadius: 0, maxRadius: 0, scene: 'outpost', label: _('An&nbsp;Outpost') };
@@ -147,7 +211,7 @@ var World = {
     World.LANDMARKS[World.TILE.SHIP] = { num: 1, minRadius: 28, maxRadius: 28, scene: 'ship', label:  _('A&nbsp;Crashed&nbsp;Starship')};
     World.LANDMARKS[World.TILE.BOREHOLE] = { num: 10, minRadius: 15, maxRadius: World.RADIUS * 1.5, scene: 'borehole', label:  _('A&nbsp;Borehole')};
     World.LANDMARKS[World.TILE.BATTLEFIELD] = { num: 5, minRadius: 18, maxRadius: World.RADIUS * 1.5, scene: 'battlefield', label:  _('A&nbsp;Battlefield')};
-    World.LANDMARKS[World.TILE.SWAMP] = { num: 1, minRadius: 15, maxRadius: World.RADIUS * 1.5, scene: 'swamp', label:  _('A&nbsp;Murky&nbsp;Swamp')};
+    // SWAMP 现在是基本地形类型，不再是地标
     World.LANDMARKS[World.TILE.EXECUTIONER] = { num: 1, minRadius: 28, maxRadius: 28, scene: 'executioner', 'label': _('A&nbsp;Ravaged&nbsp;Battleship')};
 
     // Only add the cache if there is prestige data
@@ -601,38 +665,91 @@ var World = {
 
   narrateMove: function(oldTile, newTile) {
     var msg = null;
-    switch(oldTile) {
-      case World.TILE.FOREST:
-        switch(newTile) {
-          case World.TILE.FIELD:
-            msg = _("the trees yield to dry grass. the yellowed brush rustles in the wind.");
-            break;
-          case World.TILE.BARRENS:
-            msg = _("the trees are gone. parched earth and blowing dust are poor replacements.");
-            break;
-        }
-        break;
-      case World.TILE.FIELD:
-        switch(newTile) {
-          case World.TILE.FOREST:
-            msg = _("trees loom on the horizon. grasses gradually yield to a forest floor of dry branches and fallen leaves.");
-            break;
-          case World.TILE.BARRENS:
-            msg = _("the grasses thin. soon, only dust remains.");
-            break;
-        }
-        break;
-      case World.TILE.BARRENS:
-        switch(newTile) {
-          case World.TILE.FIELD:
-            msg = _("the barrens break at a sea of dying grass, swaying in the arid breeze.");
-            break;
-          case World.TILE.FOREST:
-            msg = _("a wall of gnarled trees rises from the dust. their branches twist into a skeletal canopy overhead.");
-            break;
-        }
-        break;
+    // 获取地形名称
+    var oldName = World.TerrainProperties[oldTile] ? World.TerrainProperties[oldTile].name : null;
+    var newName = World.TerrainProperties[newTile] ? World.TerrainProperties[newTile].name : null;
+
+    // 根据地形转换生成叙述
+    if (oldTile === World.TILE.BEACH) {
+      switch(newTile) {
+        case World.TILE.JUNGLE:
+          msg = _("the sand gives way to dense vegetation. the jungle looms ahead.");
+          break;
+        case World.TILE.ROCKS:
+          msg = _("the beach ends at a field of jagged rocks.");
+          break;
+        case World.TILE.WATER:
+          msg = _("the sand meets the water's edge. waves lap at your feet.");
+          break;
+      }
+    } else if (oldTile === World.TILE.JUNGLE) {
+      switch(newTile) {
+        case World.TILE.BEACH:
+          msg = _("the jungle thins. bright sand stretches before you.");
+          break;
+        case World.TILE.ROCKS:
+          msg = _("the trees part to reveal rocky terrain.");
+          break;
+        case World.TILE.SWAMP:
+          msg = _("the ground grows soggy. the jungle becomes a murky swamp.");
+          break;
+        case World.TILE.MOUNTAIN:
+          msg = _("the jungle slopes upward. mountains rise in the distance.");
+          break;
+      }
+    } else if (oldTile === World.TILE.ROCKS) {
+      switch(newTile) {
+        case World.TILE.BEACH:
+          msg = _("the rocks give way to smooth sand.");
+          break;
+        case World.TILE.JUNGLE:
+          msg = _("trees sprout between the rocks. the jungle takes over.");
+          break;
+        case World.TILE.MOUNTAIN:
+          msg = _("the rocks grow larger, forming proper mountains.");
+          break;
+      }
+    } else if (oldTile === World.TILE.SWAMP) {
+      switch(newTile) {
+        case World.TILE.JUNGLE:
+          msg = _("the ground firms up. the swamp yields to jungle.");
+          break;
+        case World.TILE.MOUNTAIN:
+          msg = _("the swamp drains as the land rises toward mountains.");
+          break;
+      }
+    } else if (oldTile === World.TILE.MOUNTAIN) {
+      switch(newTile) {
+        case World.TILE.JUNGLE:
+          msg = _("the mountain slopes down into thick jungle.");
+          break;
+        case World.TILE.ROCKS:
+          msg = _("the mountains give way to rocky foothills.");
+          break;
+        case World.TILE.SWAMP:
+          msg = _("the mountain descends into a murky swamp.");
+          break;
+      }
+    } else if (oldTile === World.TILE.WATER) {
+      switch(newTile) {
+        case World.TILE.BEACH:
+          msg = _("you wade ashore. sand stretches before you.");
+          break;
+        case World.TILE.DEEP_WATER:
+          msg = _("the water deepens. the seafloor drops away beneath you.");
+          break;
+      }
+    } else if (oldTile === World.TILE.DEEP_WATER) {
+      switch(newTile) {
+        case World.TILE.WATER:
+          msg = _("the water shallows. you can see the seafloor again.");
+          break;
+        case World.TILE.BEACH:
+          msg = _("land ho! you reach the shore.");
+          break;
+      }
     }
+
     if(msg != null) {
       Notifications.notify(World, msg);
     }
@@ -696,44 +813,94 @@ var World = {
     World.testMap();
   },
 
-  generateMap: function() {
-    var map = new Array(World.RADIUS * 2 + 1);
-    for(var i = 0; i <= World.RADIUS * 2; i++) {
-      map[i] = new Array(World.RADIUS * 2 + 1);
+  // 基于距离的地形概率
+  getTerrainProbs: function(distance) {
+    if (distance < 5) {
+      // 近岸区域
+      var probs = {};
+      probs[World.TILE.BEACH] = 0.4;
+      probs[World.TILE.WATER] = 0.3;
+      probs[World.TILE.JUNGLE] = 0.2;
+      probs[World.TILE.ROCKS] = 0.1;
+      return probs;
+    } else if (distance < 15) {
+      // 中距离
+      var probs = {};
+      probs[World.TILE.JUNGLE] = 0.35;
+      probs[World.TILE.ROCKS] = 0.25;
+      probs[World.TILE.SWAMP] = 0.2;
+      probs[World.TILE.BEACH] = 0.1;
+      probs[World.TILE.WATER] = 0.1;
+      return probs;
+    } else {
+      // 远距离
+      var probs = {};
+      probs[World.TILE.MOUNTAIN] = 0.3;
+      probs[World.TILE.JUNGLE] = 0.25;
+      probs[World.TILE.SWAMP] = 0.2;
+      probs[World.TILE.ROCKS] = 0.15;
+      probs[World.TILE.DEEP_WATER] = 0.1;
+      return probs;
     }
-    // The Village is always at the exact center
-    // Spiral out from there
-    map[World.RADIUS][World.RADIUS] = World.TILE.VILLAGE;
-    for(var r = 1; r <= World.RADIUS; r++) {
-      for(var t = 0; t < r * 8; t++) {
-        var x, y;
-        if(t < 2 * r) {
-          x = World.RADIUS - r + t;
-          y = World.RADIUS - r;
-        } else if(t < 4 * r) {
-          x = World.RADIUS + r;
-          y = World.RADIUS - (3 * r) + t;
-        } else if(t < 6 * r) {
-          x = World.RADIUS + (5 * r) - t;
-          y = World.RADIUS + r;
-        } else {
-          x = World.RADIUS - r;
-          y = World.RADIUS + (7 * r) - t;
+  },
+
+  generateMap: function() {
+    var map = [];
+    var radius = World.RADIUS;
+
+    for (var y = -radius; y <= radius; y++) {
+      for (var x = -radius; x <= radius; x++) {
+        var distance = Math.sqrt(x * x + y * y);
+
+        if (distance > radius) {
+          map.push(World.TILE.EMPTY);
+          continue;
         }
 
-        map[x][y] = World.chooseTile(x, y, map);
+        // 起点为沙滩（村庄位置）
+        if (distance < 2) {
+          map.push(World.TILE.BEACH);
+          continue;
+        }
+
+        // 根据距离选择地形
+        var probs = World.getTerrainProbs(distance);
+        var roll = Math.random();
+        var cumulative = 0;
+
+        var tile = World.TILE.BEACH; // 默认
+        for (var t in probs) {
+          cumulative += probs[t];
+          if (roll < cumulative) {
+            tile = parseInt(t);
+            break;
+          }
+        }
+        map.push(tile);
       }
     }
+
+    // 转换为二维数组格式以保持兼容性
+    var map2D = new Array(radius * 2 + 1);
+    for (var i = 0; i <= radius * 2; i++) {
+      map2D[i] = new Array(radius * 2 + 1);
+      for (var j = 0; j <= radius * 2; j++) {
+        map2D[i][j] = map[i * (radius * 2 + 1) + j];
+      }
+    }
+
+    // 村庄在中心
+    map2D[radius][radius] = World.TILE.VILLAGE;
 
     // Place landmarks
-    for(var k in World.LANDMARKS) {
+    for (var k in World.LANDMARKS) {
       var landmark = World.LANDMARKS[k];
-      for(var l = 0; l < landmark.num; l++) {
-        var pos = World.placeLandmark(landmark.minRadius, landmark.maxRadius, k, map);
+      for (var l = 0; l < landmark.num; l++) {
+        World.placeLandmark(landmark.minRadius, landmark.maxRadius, k, map2D);
       }
     }
 
-    return map;
+    return map2D;
   },
 
   mapSearch: function(target,map,required){
@@ -803,63 +970,12 @@ var World = {
   },
 
   isTerrain: function(tile) {
-    return tile == World.TILE.FOREST || tile == World.TILE.FIELD || tile == World.TILE.BARRENS;
-  },
-
-  chooseTile: function(x, y, map) {
-
-    var adjacent = [
-      y > 0 ? map[x][y-1] : null,
-      y < World.RADIUS * 2 ? map[x][y+1] : null,
-      x < World.RADIUS * 2 ? map[x+1][y] : null,
-      x > 0 ? map[x-1][y] : null
-    ];
-
-    var chances = {};
-    var nonSticky = 1;
-    var cur;
-    for(var i in adjacent) {
-      if(adjacent[i] == World.TILE.VILLAGE) {
-        // Village must be in a forest to maintain thematic consistency, yo.
-        return World.TILE.FOREST;
-      } else if(typeof adjacent[i] == 'string') {
-        cur = chances[adjacent[i]];
-        cur = typeof cur == 'number' ? cur : 0;
-        chances[adjacent[i]] = cur + World.STICKINESS;
-        nonSticky -= World.STICKINESS;
-      }
+    // 新的数字地形类型
+    if (typeof tile === 'number') {
+      return tile >= World.TILE.BEACH && tile <= World.TILE.DEEP_WATER;
     }
-    for(var t in World.TILE) {
-      var tile = World.TILE[t];
-      if(World.isTerrain(tile)) {
-        cur = chances[tile];
-        cur = typeof cur == 'number' ? cur : 0;
-        cur += World.TILE_PROBS[tile] * nonSticky;
-        chances[tile] = cur;
-      }
-    }
-
-    var list = [];
-    for(var j in chances) {
-      list.push(chances[j] + '' + j);
-    }
-    list.sort(function(a, b) {
-      var n1 = parseFloat(a.substring(0, a.length - 1));
-      var n2 = parseFloat(b.substring(0, b.length - 1));
-      return n2 - n1;
-    });
-
-    var c = 0;
-    var r = Math.random();
-    for(var l in list) {
-      var prob = list[l];
-      c += parseFloat(prob.substring(0,prob.length - 1));
-      if(r < c) {
-        return prob.charAt(prob.length - 1);
-      }
-    }
-
-    return World.TILE.BARRENS;
+    // 兼容旧的地标字符
+    return false;
   },
 
   markVisited: function(x, y) {
@@ -873,6 +989,18 @@ var World = {
       // register click handler
       map.click(World.click);
     }
+
+    // 地形显示字符
+    var terrainChars = {};
+    terrainChars[World.TILE.BEACH] = '~';
+    terrainChars[World.TILE.JUNGLE] = '%';
+    terrainChars[World.TILE.ROCKS] = '^';
+    terrainChars[World.TILE.SWAMP] = '&';
+    terrainChars[World.TILE.MOUNTAIN] = 'M';
+    terrainChars[World.TILE.WATER] = '=';
+    terrainChars[World.TILE.DEEP_WATER] = '≈';
+    terrainChars[World.TILE.EMPTY] = ' ';
+
     var mapString = "";
     for(var j = 0; j <= World.RADIUS * 2; j++) {
       for(var i = 0; i <= World.RADIUS * 2; i++) {
@@ -891,20 +1019,32 @@ var World = {
           mapString += '<span class="landmark">@<div class="tooltip ' + ttClass + '">'+_('Wanderer')+'</div></span>';
         } else if(World.state.mask[i][j]) {
           var c = World.state.map[i][j];
-          switch(c) {
-            case World.TILE.VILLAGE:
-              mapString += '<span class="landmark">' + c + '<div class="tooltip' + ttClass + '">'+_('The&nbsp;Village')+'</div></span>';
-              break;
-            default:
-              if(typeof World.LANDMARKS[c] != 'undefined' && (c != World.TILE.OUTPOST || !World.outpostUsed(i, j))) {
-                mapString += '<span class="landmark">' + c + '<div class="tooltip' + ttClass + '">' + World.LANDMARKS[c].label + '</div></span>';
-              } else {
-                if(c.length > 1) {
-                  c = c[0];
+          // 地标（字符类型）
+          if(typeof c === 'string') {
+            switch(c) {
+              case World.TILE.VILLAGE:
+                mapString += '<span class="landmark">' + c + '<div class="tooltip' + ttClass + '">'+_('The&nbsp;Village')+'</div></span>';
+                break;
+              default:
+                if(typeof World.LANDMARKS[c] != 'undefined' && (c != World.TILE.OUTPOST || !World.outpostUsed(i, j))) {
+                  mapString += '<span class="landmark">' + c + '<div class="tooltip' + ttClass + '">' + World.LANDMARKS[c].label + '</div></span>';
+                } else {
+                  if(c.length > 1) {
+                    c = c[0];
+                  }
+                  mapString += c;
                 }
-                mapString += c;
-              }
-              break;
+                break;
+            }
+          } else {
+            // 数字地形类型
+            var terrainChar = terrainChars[c] || '?';
+            var terrainProps = World.TerrainProperties[c];
+            if(terrainProps) {
+              mapString += '<span class="terrain" style="color:' + terrainProps.color + '" title="' + terrainProps.name + '">' + terrainChar + '</span>';
+            } else {
+              mapString += terrainChar;
+            }
           }
         } else {
           mapString += '&nbsp;';

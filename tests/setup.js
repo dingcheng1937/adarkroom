@@ -55,8 +55,126 @@ global.AudioEngine = {
 };
 
 // 加载项目模块
-// 由于项目使用 ES5 风格，我们直接在这里定义 Resources 对象
+// 由于项目使用 ES5 风格，我们直接在这里定义对象
 // 在实际运行时这些由 script 标签加载
+
+// World 模块定义（地形系统测试所需）
+global.World = {
+  RADIUS: 30,
+  VILLAGE_POS: [30, 30],
+  TILE: {
+    EMPTY: 0,
+    BEACH: 1,
+    JUNGLE: 2,
+    ROCKS: 3,
+    SWAMP: 4,
+    MOUNTAIN: 5,
+    WATER: 6,
+    DEEP_WATER: 7,
+    VILLAGE: 'A',
+    IRON_MINE: 'I',
+    COAL_MINE: 'C',
+    SULPHUR_MINE: 'S',
+    ROAD: '#',
+    HOUSE: 'H',
+    CAVE: 'V',
+    TOWN: 'O',
+    CITY: 'Y',
+    OUTPOST: 'P',
+    SHIP: 'W',
+    BOREHOLE: 'B',
+    BATTLEFIELD: 'F',
+    CACHE: 'U',
+    EXECUTIONER: 'X'
+  },
+
+  TerrainProperties: {
+    1: { name: '沙滩', color: '#f4d03f', moveCost: 1, resources: ['shell', 'salvage'], danger: 0.1, visionBonus: 1 },
+    2: { name: '丛林', color: '#27ae60', moveCost: 2, resources: ['wood', 'fruit', 'medicine'], danger: 0.3, visionBonus: -1 },
+    3: { name: '岩石区', color: '#7f8c8d', moveCost: 2, resources: ['stone', 'iron'], danger: 0.2, visionBonus: 0 },
+    4: { name: '沼泽', color: '#5d6d7e', moveCost: 3, resources: ['medicine'], danger: 0.5, visionBonus: -1 },
+    5: { name: '山地', color: '#6c3483', moveCost: 3, resources: ['stone', 'iron', 'gem'], danger: 0.3, visionBonus: 2 },
+    6: { name: '浅水', color: '#5dade2', moveCost: 2, resources: ['fish'], danger: 0.1, visionBonus: 0, requires: 'raft' },
+    7: { name: '深海', color: '#2471a3', moveCost: 3, resources: ['fish', 'salvage'], danger: 0.4, visionBonus: 0, requires: 'boat' }
+  },
+
+  getTerrainProbs: function(distance) {
+    if (distance < 5) {
+      var probs = {};
+      probs[this.TILE.BEACH] = 0.4;
+      probs[this.TILE.WATER] = 0.3;
+      probs[this.TILE.JUNGLE] = 0.2;
+      probs[this.TILE.ROCKS] = 0.1;
+      return probs;
+    } else if (distance < 15) {
+      var probs = {};
+      probs[this.TILE.JUNGLE] = 0.35;
+      probs[this.TILE.ROCKS] = 0.25;
+      probs[this.TILE.SWAMP] = 0.2;
+      probs[this.TILE.BEACH] = 0.1;
+      probs[this.TILE.WATER] = 0.1;
+      return probs;
+    } else {
+      var probs = {};
+      probs[this.TILE.MOUNTAIN] = 0.3;
+      probs[this.TILE.JUNGLE] = 0.25;
+      probs[this.TILE.SWAMP] = 0.2;
+      probs[this.TILE.ROCKS] = 0.15;
+      probs[this.TILE.DEEP_WATER] = 0.1;
+      return probs;
+    }
+  },
+
+  generateMap: function() {
+    var map = [];
+    var radius = this.RADIUS;
+
+    for (var y = -radius; y <= radius; y++) {
+      for (var x = -radius; x <= radius; x++) {
+        var distance = Math.sqrt(x * x + y * y);
+
+        if (distance > radius) {
+          map.push(this.TILE.EMPTY);
+          continue;
+        }
+
+        if (distance < 2) {
+          map.push(this.TILE.BEACH);
+          continue;
+        }
+
+        var probs = this.getTerrainProbs(distance);
+        var roll = Math.random();
+        var cumulative = 0;
+        var tile = this.TILE.BEACH;
+
+        for (var t in probs) {
+          cumulative += probs[t];
+          if (roll < cumulative) {
+            tile = parseInt(t);
+            break;
+          }
+        }
+        map.push(tile);
+      }
+    }
+
+    var map2D = new Array(radius * 2 + 1);
+    for (var i = 0; i <= radius * 2; i++) {
+      map2D[i] = new Array(radius * 2 + 1);
+      for (var j = 0; j <= radius * 2; j++) {
+        map2D[i][j] = map[i * (radius * 2 + 1) + j];
+      }
+    }
+
+    map2D[radius][radius] = this.TILE.VILLAGE;
+    return map2D;
+  },
+
+  isTerrain: function(tile) {
+    return typeof tile === 'number' && tile >= 0 && tile <= 7;
+  }
+};
 
 global.Resources = {
     TYPES: {
