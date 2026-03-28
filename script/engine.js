@@ -138,7 +138,7 @@
       }
 
       // start loading music and events early
-      for (var key in AudioLibrary) {
+      for (let key in AudioLibrary) {
         if (
           key.toString().indexOf('MUSIC_') > -1 ||
           key.toString().indexOf('EVENT_') > -1) {
@@ -148,19 +148,19 @@
 
       $('<div>').attr('id', 'locationSlider').appendTo('#main');
 
-      var menu = $('<div>')
+      const menu = $('<div>')
         .addClass('menu')
         .appendTo('body');
 
       if(typeof langs != 'undefined'){
-        var customSelect = $('<span>')
+        const customSelect = $('<span>')
           .addClass('customSelect')
           .addClass('menuBtn')
           .appendTo(menu);
-        var selectOptions = $('<span>')
+        const selectOptions = $('<span>')
           .addClass('customSelectOptions')
           .appendTo(customSelect);
-        var optionsList = $('<ul>')
+        const optionsList = $('<ul>')
           .appendTo(selectOptions);
         $('<li>')
           .text("language.")
@@ -316,7 +316,7 @@
             Engine._lastNotify = Date.now();
           }
 
-          var gameStateString = JSON.stringify(State);
+          const gameStateString = JSON.stringify(State);
           // 检查数据大小限制 (5MB)
           if (gameStateString.length > 5 * 1024 * 1024) {
             Engine.log('警告: 存档数据过大');
@@ -342,7 +342,7 @@
           throw new Error('无存档');
         }
 
-        var savedState = JSON.parse(localStorage.gameState);
+        const savedState = JSON.parse(localStorage.gameState);
         if(savedState) {
           // 基本数据验证
           if (typeof savedState !== 'object' || savedState === null) {
@@ -439,7 +439,7 @@
     },
 
     generateExport64: function(){
-      var string64 = Base64.encode(localStorage.gameState);
+      let string64 = Base64.encode(localStorage.gameState);
       string64 = string64.replace(/\s/g, '');
       string64 = string64.replace(/\./g, '');
       string64 = string64.replace(/\n/g, '');
@@ -459,7 +459,7 @@
       string64 = string64.replace(/\s/g, '');
       string64 = string64.replace(/\./g, '');
       string64 = string64.replace(/\n/g, '');
-      var decodedSave = Base64.decode(string64);
+      const decodedSave = Base64.decode(string64);
       localStorage.gameState = decodedSave;
       location.reload();
     },
@@ -494,7 +494,7 @@
 
     deleteSave: function(noReload) {
       if(typeof Storage != 'undefined' && localStorage) {
-        var prestige = Prestige.get();
+        const prestige = Prestige.get();
         window.State = {};
         localStorage.clear();
         Prestige.set(prestige);
@@ -584,8 +584,8 @@
     },
 
     findStylesheet: function(title) {
-      for(var i=0; i<document.styleSheets.length; i++) {
-        var sheet = document.styleSheets[i];
+      for(let i=0; i<document.styleSheets.length; i++) {
+        const sheet = document.styleSheets[i];
         if(sheet.title == title) {
           return sheet;
         }
@@ -594,7 +594,7 @@
     },
 
     isLightsOff: function() {
-      var darkCss = Engine.findStylesheet('darkenLights');
+      const darkCss = Engine.findStylesheet('darkenLights');
       if ( darkCss != null && !darkCss.disabled ) {
         return true;
       }
@@ -602,7 +602,7 @@
     },
 
     turnLightsOff: function() {
-      var darkCss = Engine.findStylesheet('darkenLights');
+      const darkCss = Engine.findStylesheet('darkenLights');
       if (darkCss == null) {
         $('head').append('<link rel="stylesheet" href="css/dark.css" type="text/css" title="darkenLights" />');
         $('.lightsOff').text(_('lights on.'));
@@ -658,7 +658,7 @@
     // Gets a guid
     getGuid: function() {
       return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        var r = Math.random()*16|0, v = c == 'x' ? r : (r&0x3|0x8);
+        const r = Math.random()*16|0, v = c == 'x' ? r : (r&0x3|0x8);
         return v.toString(16);
       });
     },
@@ -670,14 +670,14 @@
         return;
       }
 
-      var currentIndex = Engine.activeModule ? $('.location').index(Engine.activeModule.panel) : 1;
+      const currentIndex = Engine.activeModule ? $('.location').index(Engine.activeModule.panel) : 1;
       $('div.headerButton').removeClass('selected');
       module.tab.addClass('selected');
 
-      var slider = $('#locationSlider');
-      var stores = $('#storesContainer');
-      var panelIndex = $('.location').index(module.panel);
-      var diff = Math.abs(panelIndex - currentIndex);
+      const slider = $('#locationSlider');
+      const stores = $('#storesContainer');
+      const panelIndex = $.'.location').index(module.panel);
+      const diff = Math.abs(panelIndex - currentIndex);
       slider.animate({left: -(panelIndex * 700) + 'px'}, 300 * diff);
 
       if($SM.get('stores.wood') !== undefined) {
@@ -707,7 +707,7 @@
      * the animation in Engine.travelTo().
      */
     moveStoresView: function(top_container, transition_diff) {
-      var stores = $('#storesContainer');
+      const stores = $('#storesContainer');
 
       // If we don't have a storesContainer yet, leave.
       if(typeof(stores) === 'undefined') return;
@@ -737,12 +737,12 @@
     },
 
     updateSlider: function() {
-      var slider = $('#locationSlider');
+      const slider = $('#locationSlider');
       slider.width((slider.children().length * 700) + 'px');
     },
 
     updateOuterSlider: function() {
-      var slider = $('#outerSlider');
+      const slider = $('#outerSlider');
       slider.width((slider.children().length * 700) + 'px');
     },
 
@@ -868,7 +868,7 @@
     },
 
     switchLanguage: function(dom){
-      var lang = $(dom).data("language");
+      const lang = $(dom).data("language");
       if(document.location.href.search(/[\?\&]lang=[a-z_]+/) != -1){
         document.location.href = document.location.href.replace( /([\?\&]lang=)([a-z_]+)/gi , "$1"+lang );
       }else{
@@ -877,7 +877,7 @@
     },
 
     saveLanguage: function(){
-      var lang = decodeURIComponent((new RegExp('[?|&]lang=' + '([^&;]+?)(&|#|;|$)').exec(location.search)||[,""])[1].replace(/\+/g, '%20'))||null;
+      let lang = decodeURIComponent((new RegExp('[?|&]lang=' + '([^&;]+?)(&|#|;|$)').exec(location.search)||[,""])[1].replace(/\+/g, '%20'))||null;
       if(lang && typeof Storage != 'undefined' && localStorage) {
         localStorage.lang = lang;
       }
@@ -934,7 +934,7 @@
         return;
       }
 
-      var available = Endings.checkEndings();
+      const available = Endings.checkEndings();
 
       if (available.length > 0 && !$SM.get('game.endingPrompted')) {
         Engine.showEndingOptions(available);
@@ -945,13 +945,13 @@
     showEndingOptions: function(endings) {
       $SM.set('game.endingPrompted', true);
 
-      var panel = $('<div>').attr('id', 'endingOptions').addClass('ending-options');
+      const panel = $('<div>').attr('id', 'endingOptions').addClass('ending-options');
       $('<h2>').text(_('你可以选择结局')).appendTo(panel);
 
       endings.forEach(function(ending) {
-        var name = Endings.getEndingName(ending);
-        var desc = Endings.getEndingDescription(ending);
-        var btn = $('<button>').addClass('button').text(name);
+        const name = Endings.getEndingName(ending);
+        const desc = Endings.getEndingDescription(ending);
+        const btn = $('<button>').addClass('button').text(name);
         btn.attr('title', desc);
         btn.click(function() {
           panel.remove();
@@ -1020,11 +1020,11 @@
 
 function inView(dir, elem){
 
-  var scTop = $('#main').offset().top;
-  var scBot = scTop + $('#main').height();
+  const scTop = $('#main').offset().top;
+  const scBot = scTop + $('#main').height();
 
-  var elTop = elem.offset().top;
-  var elBot = elTop + elem.height();
+  const elTop = elem.offset().top;
+  const elBot = elTop + elem.height();
 
   if( dir == 'up' ){
     // STOP MOVING IF BOTTOM OF ELEMENT IS VISIBLE IN SCREEN
@@ -1038,14 +1038,14 @@ function inView(dir, elem){
 }
 
 function setYPosition(elem, y) {
-  var elTop = parseInt( elem.css('top'), 10 );
+  const elTop = parseInt( elem.css('top'), 10 );
   elem.css('top', `${y}px`);
 }
 
 
 //create jQuery Callbacks() to handle object events
 $.Dispatch = function( id ) {
-  var callbacks, topic = id && Engine.topics[ id ];
+  let callbacks, topic = id && Engine.topics[ id ];
   if ( !topic ) {
     callbacks = jQuery.Callbacks();
     topic = {

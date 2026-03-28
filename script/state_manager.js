@@ -14,7 +14,7 @@
  * Original file created by: Michael Galusha
  */
 
-var StateManager = {
+const StateManager = {
 
 	MAX_STORE: 99999999999999,
 
@@ -28,9 +28,9 @@ var StateManager = {
 
 	// 获取嵌套属性
 	_getNestedProperty: function(obj, path) {
-		var keys = $SM._parsePath(path);
-		var current = obj;
-		for (var i = 0; i < keys.length; i++) {
+		const keys = $SM._parsePath(path);
+		let current = obj;
+		for (let i = 0; i < keys.length; i++) {
 			if (current == null) return undefined;
 			current = current[keys[i]];
 		}
@@ -39,9 +39,9 @@ var StateManager = {
 
 	// 设置嵌套属性（自动创建父路径）
 	_setNestedProperty: function(obj, path, value) {
-		var keys = $SM._parsePath(path);
-		var current = obj;
-		for (var i = 0; i < keys.length - 1; i++) {
+		const keys = $SM._parsePath(path);
+		let current = obj;
+		for (let i = 0; i < keys.length - 1; i++) {
 			if (current[keys[i]] == null) {
 				current[keys[i]] = {};
 			}
@@ -52,9 +52,9 @@ var StateManager = {
 
 	// 删除嵌套属性
 	_deleteNestedProperty: function(obj, path) {
-		var keys = $SM._parsePath(path);
-		var current = obj;
-		for (var i = 0; i < keys.length - 1; i++) {
+		const keys = $SM._parsePath(path);
+		let current = obj;
+		for (let i = 0; i < keys.length - 1; i++) {
 			if (current == null) return;
 			current = current[keys[i]];
 		}
@@ -70,7 +70,7 @@ var StateManager = {
 		);
 
 		//create categories
-		var cats = [
+		const cats = [
 			'features',     // big features like buildings, location availability, unlocks, etc
 			'stores',       // little stuff, items, weapons, etc
 			'character',    // this is for player's character stats such as perks
@@ -85,7 +85,7 @@ var StateManager = {
 			'cooldown'      // residual values for cooldown buttons
 		];
 
-		for(var which in cats) {
+		for(let which in cats) {
 			if(!$SM.get(cats[which])) $SM.set(cats[which], {});
 		}
 
@@ -95,17 +95,17 @@ var StateManager = {
 
 	//create all parents and then set state
 	createState: function(stateName, value) {
-		var words = stateName.split(/[.\[\]'"]+/);
+		const words = stateName.split(/[.\[\]'"]+/);
 		//for some reason there are sometimes empty strings
-		for (var j = 0; j < words.length; j++) {
+		for (let j = 0; j < words.length; j++) {
 			if (words[j] === '') {
 				words.splice(j, 1);
 				j--;
 			}
 		}
-		var obj = State;
-		var w = null;
-		for(var i=0, len=words.length-1;i<len;i++){
+		let obj = State;
+		let w = null;
+		for(let i=0, len=words.length-1;i<len;i++){
 			w = words[i];
 			if(obj[w] === undefined ) obj[w] = {};
 			obj = obj[w];
@@ -179,7 +179,7 @@ var StateManager = {
 		if($SM.get(parentName) === undefined) $SM.set(parentName, {}, true);
 
 		try {
-			for(var k in list){
+			for(let k in list){
 				$SM.set(parentName+'["'+k+'"]', list[k], true);
 			}
 
@@ -194,7 +194,7 @@ var StateManager = {
 
 	//shortcut for altering number values, return 1 if state wasn't a number
 	add: function(stateName, value, noEvent) {
-		var err = 0;
+		let err = 0;
 
 		// 验证参数
 		if (typeof stateName !== 'string' || typeof value !== 'number') {
@@ -205,7 +205,7 @@ var StateManager = {
 		//0 if undefined, null (but not {}) should allow adding to new objects
 		//could also add in a true = 1 thing, to have something go from existing (true)
 		//to be a count, but that might be unwanted behavior (add with loose eval probably will happen anyways)
-		var old = $SM.get(stateName, true);
+		let old = $SM.get(stateName, true);
 
 		//check for NaN (old != old) and non number values
 		if(old != old){
@@ -224,7 +224,7 @@ var StateManager = {
 
 	//alters multiple number values, return number of fails
 	addM: function(parentName, list, noEvent) {
-		var err = 0;
+		let err = 0;
 
 		// 验证参数
 		if (typeof parentName !== 'string' || typeof list !== 'object') {
@@ -236,7 +236,7 @@ var StateManager = {
 		if($SM.get(parentName) === undefined) $SM.set(parentName, {}, true);
 
 		try {
-			for(var k in list){
+			for(let k in list){
 				if($SM.add(parentName+'["'+k+'"]', list[k], true)) err++;
 			}
 
@@ -254,7 +254,7 @@ var StateManager = {
 	//return state, undefined or 0
 	get: function(stateName, requestZero) {
 		try {
-			var whichState = $SM._getNestedProperty(State, stateName);
+			const whichState = $SM._getNestedProperty(State, stateName);
 
 			//prevents repeated if undefined, null, false or {}, then x = 0 situations
 			if((!whichState || whichState == {}) && requestZero) return 0;
@@ -286,7 +286,7 @@ var StateManager = {
 	},
 
 	removeBranch: function(stateName, noEvent) {
-		for(var i in $SM.get(stateName)){
+		for(let i in $SM.get(stateName)){
 			if(typeof $SM.get(stateName)[i] == 'object'){
 				$SM.removeBranch(stateName +'["'+ i +'"]');
 			}
@@ -303,21 +303,21 @@ var StateManager = {
 	//creates full reference from input
 	//hopefully this won't ever need to be more complicated
 	buildPath: function(input){
-		var dot = (input.charAt(0) == '[')? '' : '.'; //if it starts with [foo] no dot to join
+		const dot = (input.charAt(0) == '[')? '' : '.'; //if it starts with [foo] no dot to join
 		return 'State' + dot + input;
 	},
 
 	fireUpdate: function(stateName, save){
-		var category = $SM.getCategory(stateName);
+		let category = $SM.getCategory(stateName);
 		if(stateName === undefined) stateName = category = 'all'; //best if this doesn't happen as it will trigger more stuff
 		$.Dispatch('stateUpdate').publish({'category': category, 'stateName':stateName});
 		if(save) Engine.saveGame();
 	},
 
 	getCategory: function(stateName){
-		var firstOB = stateName.indexOf('[');
-		var firstDot = stateName.indexOf('.');
-		var cutoff = null;
+		const firstOB = stateName.indexOf('[');
+		const firstDot = stateName.indexOf('.');
+		let cutoff = null;
 		if(firstOB == -1 || firstDot == -1){
 			cutoff = firstOB > firstDot ? firstOB : firstDot;
 		} else {
@@ -332,7 +332,7 @@ var StateManager = {
 
 	//Use this function to make old save games compatible with new version
 	updateOldState: function(){
-		var version = $SM.get('version');
+		let version = $SM.get('version');
 		if(typeof version != 'number') version = 1.0;
 		if(version == 1.0) {
 			// v1.1 introduced the Lodge, so get rid of lodgeless hunters
@@ -424,7 +424,7 @@ var StateManager = {
 
 	//INCOME
 	setIncome: function(source, options) {
-		var existing = $SM.get('income["'+source+'"]');
+		const existing = $SM.get('income["'+source+'"]');
 		if(typeof existing != 'undefined') {
 			options.timeLeft = existing.timeLeft;
 		}
@@ -432,7 +432,7 @@ var StateManager = {
 	},
 
 	getIncome: function(source) {
-		var existing = $SM.get('income["'+source+'"]');
+		const existing = $SM.get('income["'+source+'"]');
 		if(typeof existing != 'undefined') {
 			return existing;
 		}
@@ -440,10 +440,10 @@ var StateManager = {
 	},
 
 	collectIncome: function() {
-		var changed = false;
+		let changed = false;
 		if(typeof $SM.get('income') != 'undefined' && Engine.activeModule != Space) {
-			for(var source in $SM.get('income')) {
-				var income = $SM.get('income["'+source+'"]');
+			for(let source in $SM.get('income')) {
+				let income = $SM.get('income["'+source+'"]');
 				if(typeof income.timeLeft != 'number')
 				{
 					income.timeLeft = 0;
@@ -454,11 +454,11 @@ var StateManager = {
 					Engine.log('collection income from ' + source);
 					if(source == 'thieves') $SM.addStolen(income.stores);
 
-					var cost = income.stores;
-					var ok = true;
+					const cost = income.stores;
+					let ok = true;
 					if (source != 'thieves') {
-						for (var k in cost) {
-							var have = $SM.get('stores["' + k + '"]', true);
+						for (let k in cost) {
+							const have = $SM.get('stores["' + k + '"]', true);
 							if (have + cost[k] < 0) {
 								ok = false;
 								break;
@@ -484,9 +484,9 @@ var StateManager = {
 
 	//Thieves
 	addStolen: function(stores) {
-		for(var k in stores) {
-			var old = $SM.get('stores["'+k+'"]', true);
-			var short = old + stores[k];
+		for(let k in stores) {
+			const old = $SM.get('stores["'+k+'"]', true);
+			const short = old + stores[k];
 			//if they would steal more than actually owned
 			if(short < 0){
 				$SM.add('game.stolen["'+k+'"]', (stores[k] * -1) + short);
@@ -528,4 +528,4 @@ var StateManager = {
 };
 
 //alias
-var $SM = StateManager;
+const $SM = StateManager;
