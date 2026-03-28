@@ -16,8 +16,9 @@
 | Phase 4 | 探索系统 | 3 | 2天 | 待开始 |
 | Phase 5 | 事件系统 | 3 | 2天 | 待开始 |
 | Phase 6 | UI与优化 | 3 | 1天 | 待开始 |
+| Phase 7 | 代码质量改进 | 4 | 2周 | 🔴 待开始（高优先级） |
 
-**总计**: 20个任务，约10.5天
+**总计**: 24个任务，约12.5天 + 2周代码改进
 
 ---
 
@@ -77,6 +78,17 @@
 | T-601 | CSS主题 | [T-601_css_theme.md](T-601_css_theme.md) | P2 | 待开始 |
 | T-602 | 数值平衡 | [T-602_balance.md](T-602_balance.md) | P2 | 待开始 |
 | T-603 | 结局系统 | [T-603_endings.md](T-603_endings.md) | P1 | 待开始 |
+
+### Phase 7: 代码质量改进（高优先级）
+
+| 任务ID | 名称 | 文档 | 优先级 | 状态 |
+|--------|------|------|--------|------|
+| T-701 | 移除 eval() 使用 | [T-701_remove_eval.md](T-701_remove_eval.md) | P0 | 🔴 待开始 |
+| T-702 | 添加错误处理 | [T-702_error_handling.md](T-702_error_handling.md) | P0 | 🔴 待开始 |
+| T-703 | 代码现代化 | [T-703_modernize_code.md](T-703_modernize_code.md) | P1 | 待开始 |
+| T-704 | 提高测试覆盖率 | [T-704_test_coverage.md](T-704_test_coverage.md) | P1 | 待开始 |
+
+**注意**: Phase 7 为代码审核后新增的高优先级改进任务，建议优先完成。
 
 ---
 

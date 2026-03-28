@@ -8,7 +8,7 @@
 
 | 文件 | 内容 | 更新日期 |
 |------|------|----------|
-| [01_project_overview.md](01_project_overview.md) | 项目概览、技术栈分析、核心模块架构 | 2026-03-28 |
+| [01_project_overview.md](01_project_overview.md) | 项目概览、技术栈分析、核心模块架构、代码审核结果 | 2026-03-28 |
 | [02_conversation_log.md](02_conversation_log.md) | 对话记录 | 2026-03-28 |
 | [03_thoughts.md](03_thoughts.md) | 开发思考记录 | 2026-03-28 |
 | [04_mvp_plan.md](04_mvp_plan.md) | MVP 开发计划和策略 | 2026-03-28 |
@@ -49,6 +49,16 @@ script/
 - **$SM**: State Manager，全局状态管理
 - **$.subscribe/publish**: 事件通信系统
 - **localStorage**: 存档持久化
+
+### 代码审核
+详细的代码审核报告请查看 [../code_review_report.md](../code_review_report.md)
+
+**审核要点**:
+- 🔴 高危: eval() 使用风险（需立即修复）
+- 🟡 中危: 代码现代化程度低、错误处理不足
+- ✅ 优点: 模块化设计良好、状态管理统一、国际化完善
+
+**综合评分**: ⭐⭐⭐☆☆ (3/5)
 
 ---
 
