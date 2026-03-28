@@ -51,7 +51,7 @@
 
 | 任务ID | 名称 | 文档 | 优先级 | 状态 |
 |--------|------|------|--------|------|
-| T-301 | 状态系统 | [T-301_status_system.md](T-301_status_system.md) | P0 | 待开始 |
+| T-301 | 状态系统 | [T-301_status_system.md](T-301_status_system.md) | P0 | ✅ 完成 |
 | T-302 | 环境系统 | [T-302_environment.md](T-302_environment.md) | P1 | 待开始 |
 
 ### Phase 4: 探索系统

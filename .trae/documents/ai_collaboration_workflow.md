@@ -281,7 +281,7 @@ AI: 分析错误信息,定位问题并提供解决方案
 
 ### 项目内部资源
 - [项目概览](../learn/01_project_overview.md)
-- [开发计划索引](../plans/README.md)
+- [开发计划](../plans/README.md)
 - [CLAUDE.md](../../CLAUDE.md) - 项目规则
 
 ### 外部学习资源
