@@ -36,7 +36,7 @@
 |--------|------|------|--------|------|
 | T-101 | 资源映射表 | [T-101_resource_mapping.md](T-101_resource_mapping.md) | P0 | ✅ 完成 |
 | T-102 | 语言文件重构 | [T-102_language_files.md](T-102_language_files.md) | P0 | ✅ 完成 |
-| T-103 | 工人产出系统 | [T-103_worker_income.md](T-103_worker_income.md) | P0 | 待开始 |
+| T-103 | 工人产出系统 | [T-103_worker_income.md](T-103_worker_income.md) | P0 | ✅ 完成 |
 | T-104 | 陷阱掉落系统 | [T-104_trap_drops.md](T-104_trap_drops.md) | P0 | 待开始 |
 
 ### Phase 2: 建筑与制作

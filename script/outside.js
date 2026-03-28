@@ -11,86 +11,100 @@ var Outside = {
 	_HUT_ROOM: 4,
 	
 	_INCOME: {
+		// 基础工人 - 采集类
 		'gatherer': {
 			name: _('gatherer'),
 			delay: 10,
 			stores: {
-				'wood': 1
+				'wood': 1,
+				'palm_leaf': 0.3
+			}
+		},
+		'fisher': {
+			name: _('fisher'),
+			delay: 10,
+			stores: {
+				'fish': 1,
+				'shell': 0.1
 			}
 		},
 		'hunter': {
 			name: _('hunter'),
 			delay: 10,
 			stores: {
-				'fur': 0.5,
-				'meat': 0.5
+				'fish': 0.5,
+				'shell': 0.3,
+				'meat': 0.2
 			}
 		},
 		'trapper': {
 			name: _('trapper'),
 			delay: 10,
 			stores: {
-				'meat': -1,
+				'fish': -1,
 				'bait': 1
 			}
 		},
+		// 加工类工人
 		'tanner': {
 			name: _('tanner'),
 			delay: 10,
 			stores: {
-				'fur': -5,
+				'palm_leaf': -5,
 				'leather': 1
+			}
+		},
+		'rope_maker': {
+			name: _('rope maker'),
+			delay: 15,
+			stores: {
+				'palm_leaf': -3,
+				'rope': 1
 			}
 		},
 		'charcutier': {
 			name: _('charcutier'),
 			delay: 10,
 			stores: {
-				'meat': -5,
-				'wood': -5,
+				'fish': -5,
+				'wood': -3,
 				'cured meat': 1
 			}
 		},
+		'herbalist': {
+			name: _('herbalist'),
+			delay: 20,
+			stores: {
+				'medicine': 0.5
+			}
+		},
+		// 资源采集类
 		'iron miner': {
 			name: _('iron miner'),
 			delay: 10,
 			stores: {
 				'cured meat': -1,
-				'iron': 1
+				'iron': 1,
+				'stone': 0.5
 			}
 		},
-		'coal miner': {
-			name: _('coal miner'),
+		'salvager': {
+			name: _('salvager'),
 			delay: 10,
 			stores: {
 				'cured meat': -1,
-				'coal': 1
+				'salvage': 1,
+				'rope': 0.2
 			}
 		},
-		'sulphur miner': {
-			name: _('sulphur miner'),
-			delay: 10,
+		// 特殊工人
+		'sailor': {
+			name: _('sailor'),
+			delay: 12,
 			stores: {
-				'cured meat': -1,
-				'sulphur': 1
-			}
-		},
-		'steelworker': {
-			name: _('steelworker'),
-			delay: 10,
-			stores: {
-				'iron': -1,
-				'coal': -1,
-				'steel': 1
-			}
-		},
-		'armourer': {
-			name: _('armourer'),
-			delay: 10,
-			stores: {
-				'steel': -1,
-				'sulphur': -1,
-				'bullets': 1
+				'fish': 1,
+				'shell': 0.5,
+				'salvage': 0.1
 			}
 		}
 	},
@@ -476,15 +490,14 @@ var Outside = {
 	},
 	
 	checkWorker: function(name) {
+		// 建筑-工人映射关系 (荒岛求生版本)
 		var jobMap = {
 			'lodge': ['hunter', 'trapper'],
-			'tannery': ['tanner'],
-			'smokehouse': ['charcutier'],
+			'tannery': ['tanner', 'rope_maker'],
+			'smokehouse': ['charcutier', 'herbalist'],
 			'iron mine': ['iron miner'],
-			'coal mine': ['coal miner'],
-			'sulphur mine': ['sulphur miner'],
-			'steelworks': ['steelworker'],
-			'armoury' : ['armourer']
+			'salvage site': ['salvager'],
+			'dock': ['sailor', 'fisher']
 		};
 		
 		var jobs = jobMap[name];
