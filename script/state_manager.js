@@ -117,14 +117,39 @@ var StateManager = {
 	//set single state
 	//if noEvent is true, the update event won't trigger, useful for setting multiple states first
 	set: function(stateName, value, noEvent) {
+		// 验证参数
+		if (typeof stateName !== 'string' || stateName.length === 0) {
+			Engine.log('WARNING: 无效的状态名称');
+			return false;
+		}
+
+		// 验证值
+		if (value === undefined) {
+			Engine.log('WARNING: 不能设置 undefined 值: ' + stateName);
+			return false;
+		}
+
 		//make sure the value isn't over the engine maximum
-		if(typeof value == 'number' && value > $SM.MAX_STORE) value = $SM.MAX_STORE;
+		if(typeof value == 'number') {
+			if (isNaN(value)) {
+				Engine.log('WARNING: 不能设置 NaN 值: ' + stateName);
+				return false;
+			}
+			if (value > $SM.MAX_STORE) value = $SM.MAX_STORE;
+			if (value < -$SM.MAX_STORE) value = -$SM.MAX_STORE;
+		}
 
 		try{
 			$SM._setNestedProperty(State, stateName, value);
 		} catch (e) {
 			//parent doesn't exist, so make parent
-			$SM.createState(stateName, value);
+			Engine.log('WARNING: 创建状态路径失败，尝试备用方法: ' + stateName);
+			try {
+				$SM.createState(stateName, value);
+			} catch(e2) {
+				Engine.log('ERROR: 设置状态失败: ' + stateName + ' - ' + e2.message);
+				return false;
+			}
 		}
 
 		//stores values can not be negative
@@ -137,28 +162,46 @@ var StateManager = {
 			Engine.saveGame();
 			$SM.fireUpdate(stateName);
 		}
+		return true;
 	},
 
 	//sets a list of states
 	setM: function(parentName, list, noEvent) {
+		// 验证参数
+		if (typeof parentName !== 'string' || typeof list !== 'object') {
+			Engine.log('WARNING: setM 参数无效');
+			return;
+		}
+
 		$SM.buildPath(parentName);
 
 		//make sure the state exists to avoid errors,
 		if($SM.get(parentName) === undefined) $SM.set(parentName, {}, true);
 
-		for(var k in list){
-			$SM.set(parentName+'["'+k+'"]', list[k], true);
-		}
+		try {
+			for(var k in list){
+				$SM.set(parentName+'["'+k+'"]', list[k], true);
+			}
 
-		if(!noEvent) {
-			Engine.saveGame();
-			$SM.fireUpdate(parentName);
+			if(!noEvent) {
+				Engine.saveGame();
+				$SM.fireUpdate(parentName);
+			}
+		} catch(e) {
+			Engine.log('ERROR: setM 失败: ' + parentName + ' - ' + e.message);
 		}
 	},
 
 	//shortcut for altering number values, return 1 if state wasn't a number
 	add: function(stateName, value, noEvent) {
 		var err = 0;
+
+		// 验证参数
+		if (typeof stateName !== 'string' || typeof value !== 'number') {
+			Engine.log('WARNING: add 参数类型无效');
+			return 1;
+		}
+
 		//0 if undefined, null (but not {}) should allow adding to new objects
 		//could also add in a true = 1 thing, to have something go from existing (true)
 		//to be a count, but that might be unwanted behavior (add with loose eval probably will happen anyways)
@@ -183,27 +226,43 @@ var StateManager = {
 	addM: function(parentName, list, noEvent) {
 		var err = 0;
 
+		// 验证参数
+		if (typeof parentName !== 'string' || typeof list !== 'object') {
+			Engine.log('WARNING: addM 参数类型无效');
+			return 1;
+		}
+
 		//make sure the parent exists to avoid errors
 		if($SM.get(parentName) === undefined) $SM.set(parentName, {}, true);
 
-		for(var k in list){
-			if($SM.add(parentName+'["'+k+'"]', list[k], true)) err++;
-		}
+		try {
+			for(var k in list){
+				if($SM.add(parentName+'["'+k+'"]', list[k], true)) err++;
+			}
 
-		if(!noEvent) {
-			Engine.saveGame();
-			$SM.fireUpdate(parentName);
+			if(!noEvent) {
+				Engine.saveGame();
+				$SM.fireUpdate(parentName);
+			}
+		} catch(e) {
+			Engine.log('ERROR: addM 失败: ' + parentName + ' - ' + e.message);
+			err++;
 		}
 		return err;
 	},
 
 	//return state, undefined or 0
 	get: function(stateName, requestZero) {
-		var whichState = $SM._getNestedProperty(State, stateName);
+		try {
+			var whichState = $SM._getNestedProperty(State, stateName);
 
-		//prevents repeated if undefined, null, false or {}, then x = 0 situations
-		if((!whichState || whichState == {}) && requestZero) return 0;
-		else return whichState;
+			//prevents repeated if undefined, null, false or {}, then x = 0 situations
+			if((!whichState || whichState == {}) && requestZero) return 0;
+			else return whichState;
+		} catch(e) {
+			Engine.log('WARNING: 获取状态失败: ' + stateName);
+			return requestZero ? 0 : undefined;
+		}
 	},
 
 	//mainly for local copy use, add(M) can fail so we can't shortcut them

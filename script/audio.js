@@ -29,8 +29,13 @@ var AudioEngine = {
         }
     },
     _initAudioContext: function () {
-        AudioEngine._audioContext = new (window.AudioContext || window.webkitAudioContext);
-        AudioEngine._createMasterChannel();
+        try {
+            AudioEngine._audioContext = new (window.AudioContext || window.webkitAudioContext);
+            AudioEngine._createMasterChannel();
+        } catch(e) {
+            console.error('初始化音频上下文失败:', e);
+            AudioEngine._initialized = false;
+        }
     },
     _createMasterChannel: function () {
         // create master
@@ -206,7 +211,7 @@ var AudioEngine = {
         if (src.indexOf('http') === -1) {
             var path = window.location.protocol + '//' + window.location.hostname + (window.location.port ?(':' + window.location.port) : '') + window.location.pathname;
             if(path.endsWith('index.html')){
-                path = path.slice(0, - 10); 
+                path = path.slice(0, - 10);
             }
             src = path + src;
         }
@@ -217,10 +222,13 @@ var AudioEngine = {
         } else {
             var request = new Request(src);
             return fetch(request).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('HTTP error: ' + response.status);
+                }
                 return response.arrayBuffer();
             }).then(function (buffer) {
                 if (buffer.byteLength === 0) {
-                    console.error('cannot load audio from ' + src);
+                    console.error('无法加载音频: ' + src);
                     return AudioEngine._getMissingAudioBuffer();
                 }
 
@@ -244,6 +252,10 @@ var AudioEngine = {
                         }, 20);
                     });
                 }
+            }).catch(function(error) {
+                console.error('加载音频文件失败:', src, error);
+                // 返回备用音频
+                return AudioEngine._getMissingAudioBuffer();
             });
         }
     },

@@ -1,4 +1,34 @@
 (function() {
+  // 全局错误处理器
+  window.onerror = function(message, source, lineno, colno, error) {
+    console.error('全局错误:', {
+      message: message,
+      source: source,
+      line: lineno,
+      column: colno,
+      error: error
+    });
+
+    // 上报错误到分析系统（如果可用）
+    if (typeof ga === 'function') {
+      ga('send', 'event', 'Error', String(message), source + ':' + lineno);
+    }
+
+    // 阻止默认错误处理
+    return true;
+  };
+
+  // Promise 未处理错误
+  window.addEventListener('unhandledrejection', function(event) {
+    console.error('未处理的 Promise 错误:', event.reason);
+
+    if (typeof ga === 'function') {
+      ga('send', 'event', 'PromiseError', String(event.reason));
+    }
+
+    event.preventDefault();
+  });
+
   var Engine = window.Engine = {
 
     SITE_URL: encodeURIComponent("http://adarkroom.doublespeakgames.com"),
@@ -277,26 +307,57 @@
 
     saveGame: function() {
       if(typeof Storage != 'undefined' && localStorage) {
-        if(Engine._saveTimer != null) {
-          clearTimeout(Engine._saveTimer);
+        try {
+          if(Engine._saveTimer != null) {
+            clearTimeout(Engine._saveTimer);
+          }
+          if(typeof Engine._lastNotify == 'undefined' || Date.now() - Engine._lastNotify > Engine.SAVE_DISPLAY){
+            $('#saveNotify').css('opacity', 1).animate({opacity: 0}, 1000, 'linear');
+            Engine._lastNotify = Date.now();
+          }
+
+          var gameStateString = JSON.stringify(State);
+          // 检查数据大小限制 (5MB)
+          if (gameStateString.length > 5 * 1024 * 1024) {
+            Engine.log('警告: 存档数据过大');
+          }
+
+          localStorage.gameState = gameStateString;
+        } catch(e) {
+          console.error('保存游戏失败:', e);
+          Engine.log('保存失败: ' + e.message);
+
+          // 如果是存储空间不足，尝试清理
+          if (e.name === 'QuotaExceededError' || e.code === 22) {
+            Engine.log('localStorage 空间不足');
+          }
         }
-        if(typeof Engine._lastNotify == 'undefined' || Date.now() - Engine._lastNotify > Engine.SAVE_DISPLAY){
-          $('#saveNotify').css('opacity', 1).animate({opacity: 0}, 1000, 'linear');
-          Engine._lastNotify = Date.now();
-        }
-        localStorage.gameState = JSON.stringify(State);
       }
     },
 
     loadGame: function() {
       try {
+        // 检查存档是否存在
+        if (!localStorage.gameState) {
+          throw new Error('无存档');
+        }
+
         var savedState = JSON.parse(localStorage.gameState);
         if(savedState) {
+          // 基本数据验证
+          if (typeof savedState !== 'object' || savedState === null) {
+            throw new Error('存档数据格式无效');
+          }
+
           State = savedState;
           $SM.updateOldState();
-          Engine.log("loaded save!");
+          Engine.log("加载存档成功!");
         }
       } catch(e) {
+        console.error('加载存档失败:', e);
+        Engine.log('加载存档失败: ' + e.message);
+
+        // 重置为新游戏
         State = {};
         $SM.set('version', Engine.VERSION);
         Engine.event('progress', 'new game');

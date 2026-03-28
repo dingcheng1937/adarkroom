@@ -1385,54 +1385,79 @@ var Events = {
 	},
 
 	startEvent: function(event, options) {
-		if(!event) {
-			return;
-		}
-		event.audio && AudioEngine.playEventMusic(event.audio);
-		Engine.event('game event', 'event');
-		Engine.keyLock = true;
-		Engine.tabNavigation = false;
-		Button.saveCooldown = false;
-		Events.eventStack.unshift(event);
-		event.eventPanel = $('<div>').attr('id', 'event').addClass('eventPanel').css('opacity', '0');
-		if(options != null && options.width != null) {
-			Events.eventPanel().css('width', options.width);
-		}
-		$('<div>').addClass('eventTitle').text(Events.activeEvent().title).appendTo(Events.eventPanel());
-		$('<div>').attr('id', 'description').appendTo(Events.eventPanel());
-		$('<div>').attr('id', 'buttons').appendTo(Events.eventPanel());
-		Events.loadScene('start');
-		$('div#wrapper').append(Events.eventPanel());
-		Events.eventPanel().animate({opacity: 1}, Events._PANEL_FADE, 'linear');
-		var currentSceneInformation = Events.activeEvent().scenes[Events.activeScene];
-		if (currentSceneInformation.blink) {
-			Events.blinkTitle();
+		try {
+			if(!event) {
+				return;
+			}
+			event.audio && AudioEngine.playEventMusic(event.audio);
+			Engine.event('game event', 'event');
+			Engine.keyLock = true;
+			Engine.tabNavigation = false;
+			Button.saveCooldown = false;
+			Events.eventStack.unshift(event);
+			event.eventPanel = $('<div>').attr('id', 'event').addClass('eventPanel').css('opacity', '0');
+			if(options != null && options.width != null) {
+				Events.eventPanel().css('width', options.width);
+			}
+			$('<div>').addClass('eventTitle').text(Events.activeEvent().title).appendTo(Events.eventPanel());
+			$('<div>').attr('id', 'description').appendTo(Events.eventPanel());
+			$('<div>').attr('id', 'buttons').appendTo(Events.eventPanel());
+			Events.loadScene('start');
+			$('div#wrapper').append(Events.eventPanel());
+			Events.eventPanel().animate({opacity: 1}, Events._PANEL_FADE, 'linear');
+			var currentSceneInformation = Events.activeEvent().scenes[Events.activeScene];
+			if (currentSceneInformation.blink) {
+				Events.blinkTitle();
+			}
+		} catch(e) {
+			console.error('启动事件失败:', e);
+			// 恢复游戏状态
+			Engine.keyLock = false;
+			Engine.tabNavigation = true;
+			Button.saveCooldown = true;
+			// 结束当前事件
+			if (Events.eventPanel()) {
+				Events.eventPanel().remove();
+			}
+			Events.eventStack = [];
 		}
 	},
 
 	scheduleNextEvent: function(scale) {
-		var nextEvent = Math.floor(Math.random()*(Events._EVENT_TIME_RANGE[1] - Events._EVENT_TIME_RANGE[0])) + Events._EVENT_TIME_RANGE[0];
-		if(scale > 0) { nextEvent *= scale; }
-		Engine.log('next event scheduled in ' + nextEvent + ' minutes');
-		Events._eventTimeout = Engine.setTimeout(Events.triggerEvent, nextEvent * 60 * 1000);
+		try {
+			var nextEvent = Math.floor(Math.random()*(Events._EVENT_TIME_RANGE[1] - Events._EVENT_TIME_RANGE[0])) + Events._EVENT_TIME_RANGE[0];
+			if(scale > 0) { nextEvent *= scale; }
+			Engine.log('next event scheduled in ' + nextEvent + ' minutes');
+			Events._eventTimeout = Engine.setTimeout(Events.triggerEvent, nextEvent * 60 * 1000);
+		} catch(e) {
+			console.error('调度事件失败:', e);
+		}
 	},
 
 	endEvent: function() {
-		AudioEngine.stopEventMusic();
-		Events.eventPanel().animate({opacity:0}, Events._PANEL_FADE, 'linear', function() {
-			Events.eventPanel().remove();
-			Events.activeEvent().eventPanel = null;
-			Events.eventStack.shift();
-			Engine.log(Events.eventStack.length + ' events remaining');
+		try {
+			AudioEngine.stopEventMusic();
+			Events.eventPanel().animate({opacity:0}, Events._PANEL_FADE, 'linear', function() {
+				Events.eventPanel().remove();
+				Events.activeEvent().eventPanel = null;
+				Events.eventStack.shift();
+				Engine.log(Events.eventStack.length + ' events remaining');
+				Engine.keyLock = false;
+				Engine.tabNavigation = true;
+				Button.saveCooldown = true;
+				if (Events.BLINK_INTERVAL) {
+					Events.stopTitleBlink();
+				}
+				// Force refocus on the body. I hate you, IE.
+				$('body').focus();
+			});
+		} catch(e) {
+			console.error('结束事件失败:', e);
+			// 确保状态恢复
 			Engine.keyLock = false;
 			Engine.tabNavigation = true;
 			Button.saveCooldown = true;
-			if (Events.BLINK_INTERVAL) {
-				Events.stopTitleBlink();
-			}
-			// Force refocus on the body. I hate you, IE.
-			$('body').focus();
-		});
+		}
 	},
 
 	handleStateUpdates: function(e){
