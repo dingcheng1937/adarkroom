@@ -1,0 +1,470 @@
+/* === 荒岛求生主题 === */
+
+/* 基础颜色变量 */
+:root {
+    --color-beach: #f4d03f;
+    --color-ocean: #3498db;
+    --color-jungle: #27ae60;
+    --color-rock: #7f8c8d;
+    --color-sunset: #e74c3c;
+    --color-night: #2c3e50;
+    --color-text: #2c3e50;
+    --color-text-light: #ecf0f1;
+}
+
+/* 全局背景 - 海滩/天空渐变 */
+body {
+    background: linear-gradient(180deg, #87ceeb 0%, #f4d03f 100%);
+    background-attachment: fixed;
+    transition: background 1s ease;
+}
+
+/* 夜间主题 */
+body.night {
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+}
+
+body.night * {
+    color: var(--color-text-light) !important;
+}
+
+/* 黎明主题 */
+body.dawn {
+    background: linear-gradient(180deg, #ffe4b5 0%, #ff8c00 100%);
+}
+
+/* 黄昏主题 */
+body.dusk {
+    background: linear-gradient(180deg, #ff8c00 0%, #e74c3c 100%);
+}
+
+/* 风暴主题 */
+body.storm {
+    background: linear-gradient(180deg, #2f4f4f 0%, #1a1a2e 100%);
+}
+
+/* 头部导航 */
+#header {
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 2px solid var(--color-ocean);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    border-radius: 5px;
+}
+
+body.night #header {
+    background: rgba(44, 62, 80, 0.9);
+    border-bottom-color: var(--color-sunset);
+}
+
+/* 头部按钮 */
+.headerButton {
+    background: var(--color-ocean);
+    color: white !important;
+    border: none;
+    padding: 8px 15px;
+    margin: 0 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-left: none !important;
+    margin-left: 5px !important;
+    padding-left: 15px !important;
+}
+
+.headerButton:hover {
+    background: var(--color-jungle);
+    transform: translateY(-2px);
+    text-decoration: none !important;
+}
+
+.headerButton.selected {
+    background: var(--color-sunset);
+}
+
+/* 主内容区 */
+#content {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+body.night #content {
+    background: rgba(44, 62, 80, 0.85);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* 包装器 */
+#wrapper {
+    background: transparent;
+}
+
+/* 按钮样式 */
+.button {
+    background: linear-gradient(135deg, var(--color-ocean), var(--color-jungle));
+    color: white !important;
+    border: none !important;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    text-decoration: none !important;
+}
+
+.button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    text-decoration: none !important;
+}
+
+.button:active {
+    transform: translateY(0);
+}
+
+.button.disabled, .button.disabled:hover {
+    background: linear-gradient(135deg, #bdc3c7, #95a5a6) !important;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    color: #ecf0f1 !important;
+}
+
+/* 按钮冷却效果 */
+.button .cooldown {
+    background: rgba(255, 255, 255, 0.3) !important;
+    border-radius: 25px;
+}
+
+/* 资源显示区 */
+#stores {
+    background: rgba(244, 208, 63, 0.3);
+    border-radius: 10px;
+    padding: 15px;
+    margin: 10px 0;
+}
+
+body.night #stores {
+    background: rgba(44, 62, 80, 0.5);
+}
+
+.storeRow {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    clear: both;
+}
+
+body.night .storeRow {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.row_key {
+    font-weight: bold;
+    float: left;
+}
+
+.row_val {
+    color: var(--color-ocean);
+    float: right;
+}
+
+body.night .row_val {
+    color: var(--color-beach) !important;
+}
+
+.total {
+    font-weight: bold;
+    border-top: 2px solid rgba(0, 0, 0, 0.2);
+    padding-top: 5px;
+    margin-top: 5px;
+}
+
+/* 事件弹窗 */
+.eventPanel {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 3px solid var(--color-sunset) !important;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3) !important;
+}
+
+body.night .eventPanel {
+    background: rgba(44, 62, 80, 0.95) !important;
+}
+
+.eventPanel:before {
+    background: rgba(255, 255, 255, 0.6) !important;
+}
+
+body.night .eventPanel:before {
+    background: rgba(26, 26, 46, 0.6) !important;
+}
+
+.eventPanel:after {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.eventTitle {
+    color: var(--color-sunset) !important;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+    border-bottom: 2px solid var(--color-beach);
+    margin-bottom: 15px;
+}
+
+.eventTitle:after {
+    background-color: transparent !important;
+}
+
+body.night .eventTitle {
+    color: var(--color-beach) !important;
+}
+
+#description {
+    color: var(--color-text);
+    line-height: 1.8;
+}
+
+body.night #description {
+    color: var(--color-text-light) !important;
+}
+
+/* 生存状态栏 */
+#survival-status {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    padding: 15px;
+    min-width: 150px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+}
+
+body.night #survival-status {
+    background: rgba(44, 62, 80, 0.9);
+}
+
+.status-label {
+    font-size: 12px;
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.status-bar {
+    height: 8px;
+    background: #ecf0f1;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.status-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+#hungerBar {
+    background: linear-gradient(90deg, #f39c12, #e67e22);
+}
+
+#thirstBar {
+    background: linear-gradient(90deg, #3498db, #2980b9);
+}
+
+#healthBar {
+    background: linear-gradient(90deg, #e74c3c, #c0392b);
+}
+
+.status-bar-fill.critical {
+    animation: pulse-critical 1s infinite;
+}
+
+@keyframes pulse-critical {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* 世界地图 */
+#world-map, #map {
+    background: #ecf0f1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.tile {
+    transition: background 0.3s ease;
+}
+
+.tile.beach {
+    background: #f4d03f;
+}
+
+.tile.jungle {
+    background: #27ae60;
+}
+
+.tile.rocks {
+    background: #7f8c8d;
+}
+
+.tile.swamp {
+    background: #5d6d7e;
+}
+
+.tile.mountain {
+    background: #6c3483;
+}
+
+.tile.water {
+    background: #5dade2;
+}
+
+.tile.deep-water {
+    background: #2471a3;
+}
+
+.tile.landmark {
+    border: 2px solid #e74c3c;
+    animation: landmark-glow 2s infinite;
+}
+
+@keyframes landmark-glow {
+    0%, 100% { box-shadow: 0 0 5px #e74c3c; }
+    50% { box-shadow: 0 0 15px #e74c3c; }
+}
+
+/* 通知消息 */
+.notification {
+    background: rgba(39, 174, 96, 0.9);
+    color: white !important;
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin: 5px 0;
+    animation: slide-in 0.3s ease;
+}
+
+@keyframes slide-in {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.notification.warning {
+    background: rgba(231, 76, 60, 0.9);
+}
+
+/* 通知渐变 */
+#notifyGradient {
+    background: linear-gradient(
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 1) 100%
+    ) !important;
+}
+
+body.night #notifyGradient {
+    background: linear-gradient(
+        rgba(44, 62, 80, 0) 0%,
+        rgba(44, 62, 80, 1) 100%
+    ) !important;
+}
+
+/* 工具提示 */
+.tooltip {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid var(--color-ocean) !important;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15) !important;
+}
+
+body.night .tooltip {
+    background: rgba(44, 62, 80, 0.95) !important;
+    border-color: var(--color-sunset) !important;
+}
+
+/* 战斗系统 */
+.fighter {
+    color: var(--color-text) !important;
+}
+
+body.night .fighter {
+    color: var(--color-text-light) !important;
+}
+
+.hp {
+    color: var(--color-sunset) !important;
+}
+
+.damageText {
+    color: var(--color-sunset) !important;
+    font-weight: bold;
+}
+
+/* Logo */
+.logo-icon > path {
+    stroke: var(--color-ocean);
+}
+
+body.night .logo-icon > path {
+    stroke: var(--color-beach);
+}
+
+/* 菜单 */
+.menu {
+    color: var(--color-ocean);
+}
+
+body.night .menu {
+    color: var(--color-text-light);
+}
+
+.menu span:hover {
+    color: var(--color-sunset);
+}
+
+/* 保存通知 */
+#saveNotify {
+    background: var(--color-jungle) !important;
+    color: white !important;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    #survival-status {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin: 10px 0;
+    }
+
+    #content {
+        margin: 10px;
+        padding: 15px;
+    }
+
+    .button {
+        padding: 8px 15px;
+        font-size: 12px;
+    }
+
+    #wrapper {
+        width: 100%;
+        padding: 10px;
+    }
+}
