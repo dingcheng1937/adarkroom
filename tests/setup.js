@@ -1290,3 +1290,1383 @@ global.Events.Encounters = [
         }
     }
 ];
+
+// Events.Setpieces 数据 - 地标场景
+global.Events.Setpieces = {
+    // === 原版地标场景 ===
+    "outpost": {
+        title: 'An Outpost',
+        scenes: {
+            'start': {
+                text: ['a safe place in the wilds.'],
+                notification: 'a safe place in the wilds.',
+                loot: { 'cured meat': { min: 5, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "swamp": {
+        title: 'A Murky Swamp',
+        scenes: {
+            'start': {
+                text: ['rotting reeds rise out of the swampy earth.', 'a lone frog sits in the muck, silently.'],
+                notification: 'a swamp festers in the stagnant air.',
+                buttons: {
+                    'enter': { text: 'enter', nextScene: { 1: 'cabin' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'cabin': {
+                text: ['deep in the swamp is a moss-covered cabin.', 'an old wanderer sits inside, in a seeming trance.'],
+                buttons: {
+                    'talk': { cost: { 'charm': 1 }, text: 'talk', nextScene: { 1: 'talk' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'talk': {
+                text: ['the wanderer takes the charm and nods slowly.'],
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "cave": {
+        title: 'A Damp Cave',
+        scenes: {
+            'start': {
+                text: ['the mouth of the cave is wide and dark.', "can't see what's inside."],
+                notification: 'the earth here is split, as if bearing an ancient wound',
+                buttons: {
+                    'enter': { text: 'go inside', cost: { torch: 1 }, nextScene: { 0.3: 'a1', 0.6: 'a2', 1: 'a3' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'a1': {
+                combat: true,
+                enemy: 'beast',
+                chara: 'R',
+                damage: 1,
+                hit: 0.8,
+                attackDelay: 1,
+                health: 5,
+                notification: 'a startled beast defends its home',
+                loot: { 'fur': { min: 1, max: 10, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'b1', 1: 'b2' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'a2': {
+                text: ['the cave narrows a few feet in.', "the walls are moist and moss-covered"],
+                buttons: {
+                    'continue': { text: 'squeeze', nextScene: { 0.5: 'b2', 1: 'b3' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'a3': {
+                text: ['the remains of an old camp sits just inside the cave.'],
+                loot: { 'cured meat': { min: 1, max: 5, chance: 1 }, 'torch': { min: 1, max: 5, chance: 0.5 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'b3', 1: 'b4' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'b1': {
+                text: ['the body of a wanderer lies in a small cavern.'],
+                loot: { 'iron sword': { min: 1, max: 1, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'c1' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'b2': {
+                text: ['the torch sputters and dies in the damp air', 'the darkness is absolute'],
+                notification: 'the torch goes out',
+                buttons: {
+                    'continue': { text: 'continue', cost: { 'torch': 1 }, nextScene: { 1: 'c1' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'b3': {
+                combat: true,
+                enemy: 'beast',
+                chara: 'R',
+                damage: 1,
+                hit: 0.8,
+                attackDelay: 1,
+                health: 5,
+                notification: 'a startled beast defends its home',
+                loot: { 'fur': { min: 1, max: 3, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'c2' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'b4': {
+                combat: true,
+                enemy: 'cave lizard',
+                chara: 'R',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 6,
+                notification: 'a cave lizard attacks',
+                loot: { 'scales': { min: 1, max: 3, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'c2' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'c1': {
+                combat: true,
+                enemy: 'beast',
+                chara: 'R',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 10,
+                notification: 'a large beast charges out of the dark',
+                loot: { 'fur': { min: 1, max: 3, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end1', 1: 'end2' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'c2': {
+                combat: true,
+                enemy: 'lizard',
+                chara: 'T',
+                damage: 4,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 10,
+                notification: 'a giant lizard shambles forward',
+                loot: { 'scales': { min: 1, max: 3, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.7: 'end2', 1: 'end3' } },
+                    'leave': { text: 'leave cave', nextScene: 'end' }
+                }
+            },
+            'end1': {
+                text: ['the nest of a large animal lies at the back of the cave.'],
+                loot: { 'meat': { min: 5, max: 10, chance: 1 }, 'fur': { min: 5, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave cave', nextScene: 'end' } }
+            },
+            'end2': {
+                text: ['a small supply cache is hidden at the back of the cave.'],
+                loot: { 'cloth': { min: 5, max: 10, chance: 1 }, 'leather': { min: 5, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave cave', nextScene: 'end' } }
+            },
+            'end3': {
+                text: ['an old case is wedged behind a rock, covered in a thick layer of dust.'],
+                loot: { 'steel sword': { min: 1, max: 1, chance: 1 } },
+                buttons: { 'leave': { text: 'leave cave', nextScene: 'end' } }
+            }
+        }
+    },
+    "town": {
+        title: 'A Deserted Town',
+        scenes: {
+            'start': {
+                text: ['a small suburb lays ahead, empty houses scorched and peeling.'],
+                notification: "the town lies abandoned, its citizens long dead",
+                buttons: {
+                    'enter': { text: 'explore', nextScene: { 0.3: 'a1', 0.7: 'a3', 1: 'a2' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'a1': {
+                text: ["where the windows of the schoolhouse aren't shattered, they're blackened with soot."],
+                buttons: {
+                    'enter': { text: 'enter', nextScene: { 0.5: 'b1', 1: 'b2' }, cost: { torch: 1 } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'a2': {
+                combat: true,
+                enemy: 'thug',
+                chara: 'E',
+                damage: 4,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 30,
+                loot: { 'cloth': { min: 5, max: 10, chance: 0.8 } },
+                notification: 'ambushed on the street.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'b3', 1: 'b4' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'a3': {
+                text: ["a squat building up ahead.", 'a green cross barely visible behind grimy windows.'],
+                buttons: {
+                    'enter': { text: 'enter', nextScene: { 0.5: 'b5', 1: 'end5' }, cost: { torch: 1 } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'b1': {
+                text: ['a small cache of supplies is tucked inside a rusting locker.'],
+                loot: { 'cured meat': { min: 1, max: 5, chance: 1 }, 'torch': { min: 1, max: 3, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c1', 1: 'c2' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'b2': {
+                combat: true,
+                enemy: 'scavenger',
+                chara: 'E',
+                damage: 4,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 30,
+                loot: { 'cloth': { min: 5, max: 10, chance: 0.8 } },
+                notification: 'a scavenger waits just inside the door.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c2', 1: 'c3' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'b3': {
+                combat: true,
+                enemy: 'beast',
+                chara: 'R',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 1,
+                health: 25,
+                loot: { 'teeth': { min: 1, max: 5, chance: 1 } },
+                notification: 'a beast stands alone in an overgrown park.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c4', 1: 'c5' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'b4': {
+                text: ['an overturned caravan is spread across the pockmarked street.'],
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c5', 1: 'c6' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'b5': {
+                combat: true,
+                enemy: 'madman',
+                chara: 'E',
+                damage: 6,
+                hit: 0.3,
+                attackDelay: 1,
+                health: 10,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.9 } },
+                notification: 'a madman attacks, screeching.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.3: 'end5', 1: 'end6' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'c1': {
+                combat: true,
+                enemy: 'thug',
+                chara: 'E',
+                damage: 4,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 30,
+                loot: { 'cloth': { min: 5, max: 10, chance: 0.8 } },
+                notification: 'a thug moves out of the shadows.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'd1' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'c2': {
+                combat: true,
+                enemy: 'beast',
+                chara: 'R',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 1,
+                health: 25,
+                loot: { 'teeth': { min: 1, max: 5, chance: 1 } },
+                notification: 'a beast charges out of a ransacked classroom.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'd1' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'c3': {
+                text: ['through the large gymnasium doors, footsteps can be heard.'],
+                buttons: {
+                    'continue': { text: 'enter', nextScene: { 1: 'd1' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'c4': {
+                combat: true,
+                enemy: 'beast',
+                chara: 'R',
+                damage: 4,
+                hit: 0.8,
+                attackDelay: 1,
+                health: 25,
+                loot: { 'teeth': { min: 1, max: 5, chance: 1 } },
+                notification: 'another beast, draw by the noise, leaps out of a copse of trees.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'd2' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'c5': {
+                text: ["something's causing a commotion a ways down the road."],
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'd2' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'c6': {
+                text: ['a small basket of food is hidden under a park bench, with a note attached.'],
+                loot: { 'cured meat': { min: 1, max: 5, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'd2' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'd1': {
+                combat: true,
+                enemy: 'scavenger',
+                chara: 'E',
+                damage: 5,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 30,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 1 }, 'steel sword': { min: 1, max: 1, chance: 0.5 } },
+                notification: 'a panicked scavenger bursts through the door, screaming.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end1', 1: 'end2' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'd2': {
+                combat: true,
+                enemy: 'vigilante',
+                chara: 'D',
+                damage: 6,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 30,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 1 } },
+                notification: "a man stands over a dead wanderer. notices he's not alone.",
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end3', 1: 'end4' } },
+                    'leave': { text: 'leave town', nextScene: 'end' }
+                }
+            },
+            'end1': {
+                text: ['scavenger had a small camp in the school.'],
+                loot: { 'steel sword': { min: 1, max: 1, chance: 1 }, 'steel': { min: 5, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave town', nextScene: 'end' } }
+            },
+            'end2': {
+                text: ["scavenger'd been looking for supplies in here, it seems."],
+                loot: { 'coal': { min: 5, max: 10, chance: 1 }, 'cured meat': { min: 5, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave town', nextScene: 'end' } }
+            },
+            'end3': {
+                text: ["beneath the wanderer's rags, clutched in one of its many hands, a glint of steel."],
+                loot: { 'rifle': { min: 1, max: 1, chance: 1 }, 'bullets': { min: 1, max: 5, chance: 1 } },
+                buttons: { 'leave': { text: 'leave town', nextScene: 'end' } }
+            },
+            'end4': {
+                text: ['eye for an eye seems fair.', 'always worked before, at least.'],
+                loot: { 'cured meat': { min: 5, max: 10, chance: 1 }, 'iron': { min: 5, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave town', nextScene: 'end' } }
+            },
+            'end5': {
+                text: ['some medicine abandoned in the drawers.'],
+                loot: { 'medicine': { min: 2, max: 5, chance: 1 } },
+                buttons: { 'leave': { text: 'leave town', nextScene: 'end' } }
+            },
+            'end6': {
+                text: ['the clinic has been ransacked.', 'only dust and stains remain.'],
+                buttons: { 'leave': { text: 'leave town', nextScene: 'end' } }
+            }
+        }
+    },
+    "city": {
+        title: 'A Ruined City',
+        scenes: {
+            'start': {
+                text: ['a battered highway sign stands guard at the entrance to this once-great city.'],
+                notification: "the towers of a decaying city dominate the skyline",
+                buttons: {
+                    'enter': { text: 'explore', nextScene: { 0.2: 'a1', 0.5: 'a2', 0.8: 'a3', 1: 'a4' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'a1': {
+                text: ['the streets are empty.', 'the air is filled with dust, driven relentlessly by the hard winds.'],
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'b1', 1: 'b2' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'a2': {
+                text: ['orange traffic cones are set across the street, faded and cracked.', 'lights flash through the alleys between buildings.'],
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'b3', 1: 'b4' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'a3': {
+                text: ['a large shanty town sprawls across the streets.'],
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'b5', 1: 'b6' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'a4': {
+                text: ['the shell of an abandoned hospital looms ahead.'],
+                buttons: {
+                    'enter': { text: 'enter', cost: { 'torch': 1 }, nextScene: { 0.5: 'b7', 1: 'b8' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b1': {
+                text: ['the old tower seems mostly intact.', 'the shell of a burned out car blocks the entrance.'],
+                buttons: {
+                    'enter': { text: 'enter', nextScene: { 0.5: 'c1', 1: 'c2' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b2': {
+                combat: true,
+                notification: 'a huge lizard scrambles up out of the darkness of an old metro station.',
+                enemy: 'lizard',
+                chara: 'R',
+                damage: 5,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 20,
+                loot: { 'scales': { min: 5, max: 10, chance: 0.8 } },
+                buttons: {
+                    'descend': { text: 'descend', nextScene: { 0.5: 'c2', 1: 'c3' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b3': {
+                notification: 'the shot echoes in the empty street.',
+                combat: true,
+                enemy: 'sniper',
+                chara: 'D',
+                damage: 15,
+                hit: 0.8,
+                attackDelay: 4,
+                health: 30,
+                ranged: true,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c4', 1: 'c5' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b4': {
+                notification: 'the soldier steps out from between the buildings, rifle raised.',
+                combat: true,
+                enemy: 'soldier',
+                ranged: true,
+                chara: 'D',
+                damage: 8,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 50,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c5', 1: 'c6' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b5': {
+                notification: 'a frail man stands defiantly, blocking the path.',
+                combat: true,
+                enemy: 'frail man',
+                chara: 'E',
+                damage: 1,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 10,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c7', 1: 'c8' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b6': {
+                text: ['nothing but downcast eyes.', 'the people here were broken a long time ago.'],
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'c8', 1: 'c9' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b7': {
+                text: ['empty corridors.', 'the place has been swept clean by scavengers.'],
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.3: 'c12', 0.7: 'c10', 1: 'c11' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'b8': {
+                notification: 'an old man bursts through a door, wielding a scalpel.',
+                combat: true,
+                enemy: 'old man',
+                chara: 'E',
+                damage: 3,
+                hit: 0.5,
+                attackDelay: 2,
+                health: 10,
+                loot: { 'cured meat': { min: 1, max: 3, chance: 0.5 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.3: 'c13', 0.7: 'c11', 1: 'end15' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c1': {
+                notification: 'a thug is waiting on the other side of the wall.',
+                combat: true,
+                enemy: 'thug',
+                chara: 'E',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 30,
+                loot: { 'steel sword': { min: 1, max: 1, chance: 0.5 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'd1', 1: 'd2' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c2': {
+                notification: 'a snarling beast jumps out from behind a car.',
+                combat: true,
+                enemy: 'beast',
+                chara: 'R',
+                damage: 2,
+                hit: 0.8,
+                attackDelay: 1,
+                health: 30,
+                loot: { 'meat': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'd2' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c3': {
+                text: ['street above the subway platform is blown away.', 'lets some light down into the dusty haze.'],
+                buttons: {
+                    'enter': { text: 'investigate', cost: { 'torch': 1 }, nextScene: { 0.5: 'd2', 1: 'd3' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c4': {
+                text: ['looks like a camp of sorts up ahead.', 'rusted chainlink is pulled across an alleyway.'],
+                buttons: {
+                    'enter': { text: 'continue', nextScene: { 0.5: 'd4', 1: 'd5' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c5': {
+                text: ['more voices can be heard ahead.', 'they must be here for a reason.'],
+                buttons: {
+                    'enter': { text: 'continue', nextScene: { 1: 'd5' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c6': {
+                text: ['the sound of gunfire carries on the wind.', 'the street ahead glows with firelight.'],
+                buttons: {
+                    'enter': { text: 'continue', nextScene: { 0.5: 'd5', 1: 'd6' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c7': {
+                text: ['more squatters are crowding around now.', 'someone throws a stone.'],
+                buttons: {
+                    'enter': { text: 'continue', nextScene: { 0.5: 'd7', 1: 'd8' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c8': {
+                text: ['an improvised shop is set up on the sidewalk.', 'the owner stands by, stoic.'],
+                loot: { 'steel sword': { min: 1, max: 1, chance: 0.8 } },
+                buttons: {
+                    'enter': { text: 'continue', nextScene: { 1: 'd8' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c9': {
+                text: ['strips of meat hang drying by the side of the street.', 'the people back away, avoiding eye contact.'],
+                loot: { 'cured meat': { min: 5, max: 10, chance: 1 } },
+                buttons: {
+                    'enter': { text: 'continue', nextScene: { 0.5: 'd8', 1: 'd9' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c10': {
+                text: ['someone has locked and barricaded the door to this operating theatre.'],
+                buttons: {
+                    'enter': { text: 'continue', nextScene: { 0.2: 'end12', 0.6: 'd10', 1: 'd11' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c11': {
+                notification: 'a tribe of elderly squatters is camped out in this ward.',
+                combat: true,
+                enemy: 'squatters',
+                plural: true,
+                chara: 'EEE',
+                damage: 2,
+                hit: 0.7,
+                attackDelay: 0.5,
+                health: 40,
+                loot: { 'cured meat': { min: 1, max: 3, chance: 0.5 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'end10' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c12': {
+                notification: 'a pack of lizards rounds the corner.',
+                combat: true,
+                enemy: 'lizards',
+                plural: true,
+                chara: 'RRR',
+                damage: 4,
+                hit: 0.7,
+                attackDelay: 0.7,
+                health: 30,
+                loot: { 'meat': { min: 3, max: 8, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'end10' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'c13': {
+                text: ['strips of meat are hung up to dry in this ward.'],
+                loot: { 'cured meat': { min: 3, max: 10, chance: 1 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end10', 1: 'end11' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd1': {
+                notification: 'a large bird nests at the top of the stairs.',
+                combat: true,
+                enemy: 'bird',
+                chara: 'R',
+                damage: 5,
+                hit: 0.7,
+                attackDelay: 1,
+                health: 45,
+                loot: { 'meat': { min: 5, max: 10, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end1', 1: 'end2' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd2': {
+                text: ["the debris is denser here.", "maybe some useful stuff in the rubble."],
+                loot: { 'bullets': { min: 1, max: 5, chance: 0.5 }, 'steel': { min: 1, max: 10, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'end2' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd3': {
+                notification: 'a swarm of rats rushes up the tunnel.',
+                combat: true,
+                enemy: 'rats',
+                plural: true,
+                chara: 'RRR',
+                damage: 1,
+                hit: 0.8,
+                attackDelay: 0.25,
+                health: 60,
+                loot: { 'fur': { min: 5, max: 10, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end2', 1: 'end3' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd4': {
+                notification: 'a large man attacks, waving a bayonet.',
+                combat: true,
+                enemy: 'veteran',
+                chara: 'D',
+                damage: 6,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 45,
+                loot: { 'bayonet': { min: 1, max: 1, chance: 0.5 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end4', 1: 'end5' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd5': {
+                notification: 'a second soldier opens fire.',
+                combat: true,
+                enemy: 'soldier',
+                ranged: true,
+                chara: 'D',
+                damage: 8,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 50,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'end5' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd6': {
+                notification: 'a masked soldier rounds the corner, gun drawn',
+                combat: true,
+                enemy: 'commando',
+                chara: 'D',
+                ranged: true,
+                damage: 3,
+                hit: 0.9,
+                attackDelay: 2,
+                health: 55,
+                loot: { 'rifle': { min: 1, max: 1, chance: 0.5 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end5', 1: 'end6' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd7': {
+                notification: 'the crowd surges forward.',
+                combat: true,
+                enemy: 'squatters',
+                plural: true,
+                chara: 'EEE',
+                damage: 2,
+                hit: 0.7,
+                attackDelay: 0.5,
+                health: 40,
+                loot: { 'cloth': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end7', 1: 'end8' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd8': {
+                notification: 'a youth lashes out with a tree branch.',
+                combat: true,
+                enemy: 'youth',
+                chara: 'E',
+                damage: 2,
+                hit: 0.7,
+                attackDelay: 1,
+                health: 45,
+                loot: { 'cloth': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'end8' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd9': {
+                notification: 'a squatter stands firmly in the doorway of a small hut.',
+                combat: true,
+                enemy: 'squatter',
+                chara: 'E',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 20,
+                loot: { 'cloth': { min: 1, max: 5, chance: 0.8 } },
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 0.5: 'end8', 1: 'end9' } },
+                    'leave': { text: 'leave city', nextScene: 'end' }
+                }
+            },
+            'd10': {
+                notification: 'behind the door, a deformed figure awakes and attacks.',
+                combat: true,
+                enemy: 'deformed',
+                chara: 'T',
+                damage: 8,
+                hit: 0.6,
+                attackDelay: 2,
+                health: 40,
+                loot: { 'cloth': { min: 1, max: 5, chance: 0.8 } },
+                buttons: { 'continue': { text: 'continue', nextScene: { 1: 'end14' } } }
+            },
+            'd11': {
+                notification: 'as soon as the door is open a little bit, hundreds of tentacles erupt.',
+                combat: true,
+                enemy: 'tentacles',
+                plural: true,
+                chara: 'TTT',
+                damage: 2,
+                hit: 0.6,
+                attackDelay: 0.5,
+                health: 60,
+                loot: { 'meat': { min: 10, max: 20, chance: 1 } },
+                buttons: { 'continue': { text: 'continue', nextScene: { 1: 'end13' } } }
+            },
+            'end1': {
+                text: ['bird must have liked shiney things.', 'some good stuff woven into its nest.'],
+                loot: { bullets: { min: 5, max: 10, chance: 0.8 }, bolas: { min: 1, max: 5, chance: 0.5 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end2': {
+                text: ['not much here.', 'scavengers must have gotten to this place already.'],
+                loot: { torch: { min: 1, max: 5, chance: 0.8 }, 'cured meat': { min: 1, max: 5, chance: 0.5 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end3': {
+                text: ['the tunnel opens up at another platform.', 'the walls are scorched from an old battle.'],
+                loot: { rifle: { min: 1, max: 1, chance: 0.8 }, bullets: { min: 1, max: 5, chance: 0.8 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end4': {
+                text: ['the small military outpost is well supplied.'],
+                loot: { rifle: { min: 1, max: 1, chance: 1 }, bullets: { min: 1, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end5': {
+                text: ['searching the bodies yields a few supplies.', 'more soldiers will be on their way.'],
+                loot: { rifle: { min: 1, max: 1, chance: 1 }, bullets: { min: 1, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end6': {
+                text: ['the small settlement has clearly been burning a while.'],
+                loot: { 'laser rifle': { min: 1, max: 1, chance: 0.5 }, 'cured meat': { min: 1, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end7': {
+                text: ['the remaining settlers flee from the violence, their belongings forgotten.'],
+                loot: { 'steel sword': { min: 1, max: 1, chance: 0.8 }, 'cured meat': { min: 1, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end8': {
+                text: ['the young settler was carrying a canvas sack.', "it contains travelling gear, and a few trinkets."],
+                loot: { 'steel sword': { min: 1, max: 1, chance: 0.8 }, 'bolas': { min: 1, max: 5, chance: 0.5 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end9': {
+                text: ['inside the hut, a child cries.', "a few belongings rest against the walls."],
+                loot: { 'rifle': { min: 1, max: 1, chance: 0.8 }, bullets: { min: 1, max: 5, chance: 0.8 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end10': {
+                text: ['the stench of rot and death fills the operating theatres.', "a few items are scattered on the ground."],
+                loot: { 'energy cell': { min: 1, max: 1, chance: 0.3 }, 'medicine': { min: 1, max: 5, chance: 0.3 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end11': {
+                text: ['a pristine medicine cabinet at the end of a hallway.', "the rest of the hospital is empty."],
+                loot: { 'energy cell': { min: 1, max: 1, chance: 0.2 }, 'medicine': { min: 3, max: 10, chance: 1 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end12': {
+                text: ['someone had been stockpiling loot here.'],
+                loot: { 'energy cell': { min: 1, max: 3, chance: 0.2 }, 'medicine': { min: 3, max: 10, chance: 0.5 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end13': {
+                text: ['the tentacular horror is defeated.', 'inside, the remains of its victims are everywhere.'],
+                loot: { 'steel sword': { min: 1, max: 3, chance: 0.5 }, rifle: { min: 1, max: 2, chance: 0.3 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end14': {
+                text: ['the warped man lies dead.', 'the operating theatre has a lot of curious equipment.'],
+                loot: { 'energy cell': { min: 2, max: 5, chance: 0.8 }, 'medicine': { min: 3, max: 12, chance: 1 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            },
+            'end15': {
+                text: ['the old man had a small cache of interesting items.'],
+                loot: { 'alien alloy': { min: 1, max: 1, chance: 0.8 }, 'medicine': { min: 1, max: 4, chance: 1 } },
+                buttons: { 'leave': { text: 'leave city', nextScene: 'end' } }
+            }
+        }
+    },
+    "house": {
+        title: 'An Old House',
+        scenes: {
+            'start': {
+                text: ['an old house remains here, once white siding yellowed and peeling.', 'the door hangs open.'],
+                notification: 'the remains of an old house stand as a monument to simpler times',
+                buttons: {
+                    'enter': { text: 'go inside', nextScene: { 0.25: 'medicine', 0.5: 'supplies', 1: 'occupied' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'supplies': {
+                text: ['the house is abandoned, but not yet picked over.', 'still a few drops of water in the old well.'],
+                loot: { 'cured meat': { min: 1, max: 10, chance: 0.8 }, 'leather': { min: 1, max: 10, chance: 0.2 } },
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            },
+            'medicine': {
+                text: ['the house has been ransacked.', 'but there is a cache of medicine under the floorboards.'],
+                loot: { 'medicine': { min: 2, max: 5, chance: 1 } },
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            },
+            'occupied': {
+                combat: true,
+                enemy: 'squatter',
+                chara: 'E',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 10,
+                notification: 'a man charges down the hall, a rusty blade in his hand',
+                loot: { 'cured meat': { min: 1, max: 10, chance: 0.8 } },
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "battlefield": {
+        title: 'A Forgotten Battlefield',
+        scenes: {
+            'start': {
+                text: ['a battle was fought here, long ago.', 'battered technology from both sides lays dormant on the blasted landscape.'],
+                loot: { 'rifle': { min: 1, max: 3, chance: 0.5 }, 'bullets': { min: 5, max: 20, chance: 0.8 } },
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "borehole": {
+        title: 'A Huge Borehole',
+        scenes: {
+            'start': {
+                text: ['a huge hole is cut deep into the earth, evidence of the past harvest.'],
+                loot: { 'alien alloy': { min: 1, max: 3, chance: 1 } },
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "ship": {
+        title: 'A Crashed Ship',
+        scenes: {
+            'start': {
+                text: ['the familiar curves of a wanderer vessel rise up out of the dust and ash. '],
+                buttons: { 'leavel': { text: 'salvage', nextScene: 'end' } }
+            }
+        }
+    },
+    "sulphurmine": {
+        title: 'The Sulphur Mine',
+        scenes: {
+            'start': {
+                text: ["the military is already set up at the mine's entrance.", 'soldiers patrol the perimeter, rifles slung over their shoulders.'],
+                notification: 'a military perimeter is set up around the mine.',
+                buttons: {
+                    'attack': { text: 'attack', nextScene: { 1: 'a1' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'a1': {
+                combat: true,
+                enemy: 'soldier',
+                ranged: true,
+                chara: 'D',
+                damage: 8,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 50,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                notification: 'a soldier, alerted, opens fire.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'a2' } },
+                    'run': { text: 'run', nextScene: 'end' }
+                }
+            },
+            'a2': {
+                combat: true,
+                enemy: 'soldier',
+                ranged: true,
+                chara: 'D',
+                damage: 8,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 50,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                notification: 'a second soldier joins the fight.',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'a3' } },
+                    'run': { text: 'run', nextScene: 'end' }
+                }
+            },
+            'a3': {
+                combat: true,
+                enemy: 'veteran',
+                chara: 'D',
+                damage: 10,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 65,
+                loot: { 'bayonet': { min: 1, max: 1, chance: 0.5 } },
+                notification: 'a grizzled soldier attacks, waving a bayonet.',
+                buttons: { 'continue': { text: 'continue', nextScene: { 1: 'cleared' } } }
+            },
+            'cleared': {
+                text: ['the military presence has been cleared.', 'the mine is now safe for workers.'],
+                notification: 'the sulphur mine is clear of dangers',
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "coalmine": {
+        title: 'The Coal Mine',
+        scenes: {
+            'start': {
+                text: ['camp fires burn by the entrance to the mine.', 'men mill about, weapons at the ready.'],
+                notification: 'this old mine is not abandoned',
+                buttons: {
+                    'attack': { text: 'attack', nextScene: { 1: 'a1' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'a1': {
+                combat: true,
+                enemy: 'man',
+                chara: 'E',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 10,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                notification: 'a man joins the fight',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'a2' } },
+                    'run': { text: 'run', nextScene: 'end' }
+                }
+            },
+            'a2': {
+                combat: true,
+                enemy: 'man',
+                chara: 'E',
+                damage: 3,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 10,
+                loot: { 'cured meat': { min: 1, max: 5, chance: 0.8 } },
+                notification: 'a man joins the fight',
+                buttons: {
+                    'continue': { text: 'continue', nextScene: { 1: 'a3' } },
+                    'run': { text: 'run', nextScene: 'end' }
+                }
+            },
+            'a3': {
+                combat: true,
+                enemy: 'chief',
+                chara: 'D',
+                damage: 5,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 20,
+                loot: { 'cured meat': { min: 5, max: 10, chance: 1 } },
+                notification: 'only the chief remains.',
+                buttons: { 'continue': { text: 'continue', nextScene: { 1: 'cleared' } } }
+            },
+            'cleared': {
+                text: ['the camp is still, save for the crackling of the fires.', 'the mine is now safe for workers.'],
+                notification: 'the coal mine is clear of dangers',
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "ironmine": {
+        title: 'The Iron Mine',
+        scenes: {
+            'start': {
+                text: ['an old iron mine sits here, tools abandoned and left to rust.', 'feral howls echo out of the darkness.'],
+                notification: 'the path leads to an abandoned mine',
+                buttons: {
+                    'enter': { text: 'go inside', nextScene: { 1: 'enter' }, cost: { 'torch': 1 } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'enter': {
+                combat: true,
+                enemy: 'beastly matriarch',
+                chara: 'T',
+                damage: 4,
+                hit: 0.8,
+                attackDelay: 2,
+                health: 10,
+                loot: { 'teeth': { min: 5, max: 10, chance: 1 } },
+                notification: 'a large creature lunges, muscles rippling in the torchlight',
+                buttons: { 'leave': { text: 'leave', nextScene: { 1: 'cleared' } } }
+            },
+            'cleared': {
+                text: ['the beast is dead.', 'the mine is now safe for workers.'],
+                notification: 'the iron mine is clear of dangers',
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+    "cache": {
+        title: 'A Destroyed Village',
+        scenes: {
+            'start': {
+                text: ['a destroyed village lies in the dust.', 'charred bodies litter the ground.'],
+                notification: 'the metallic tang of wanderer afterburner hangs in the air.',
+                buttons: {
+                    'enter': { text: 'enter', nextScene: { 1: 'underground' } },
+                    'leave': { text: 'leave', nextScene: 'end' }
+                }
+            },
+            'underground': {
+                text: ['a shack stands at the center of the village.', 'there are still supplies inside.'],
+                buttons: { 'take': { text: 'take', nextScene: { 1: 'exit' } } }
+            },
+            'exit': {
+                text: ['all the work of a previous generation is here.', 'ripe for the picking.'],
+                buttons: { 'leave': { text: 'leave', nextScene: 'end' } }
+            }
+        }
+    },
+
+    // === 岛屿地标场景 ===
+    "freshwater": {
+        title: '淡水潭',
+        scenes: {
+            'start': {
+                text: ['你发现了一个清澈的淡水潭', '水很干净，可以饮用'],
+                notification: '清澈的淡水潭',
+                buttons: {
+                    'drink': { text: '喝水', onLoad: function() {}, nextScene: 'end' },
+                    'fill': { text: '装满水袋', available: function() { return false; }, onLoad: function() {}, nextScene: 'end' },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            }
+        }
+    },
+
+    "abandoned_camp": {
+        title: '废弃营地',
+        scenes: {
+            'start': {
+                text: ['一个废弃的营地', '看起来有人在这里待过'],
+                notification: '废弃的营地',
+                buttons: {
+                    'search': { text: '搜索', nextScene: { 0.4: 'good', 0.7: 'okay', 1: 'empty' } },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'good': {
+                text: ['你找到了有用的物资！'],
+                loot: { 'rope': { min: 3, max: 8, chance: 0.8 }, 'palm_leaf': { min: 5, max: 10, chance: 0.6 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'okay': {
+                text: ['你找到了一些东西'],
+                loot: { 'rope': { min: 1, max: 3, chance: 0.6 }, 'wood': { min: 3, max: 6, chance: 0.5 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'empty': {
+                text: ['什么也没找到'],
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        }
+    },
+
+    "shipwreck": {
+        title: '沉船',
+        scenes: {
+            'start': {
+                text: ['一艘大船搁浅在礁石上', '看起来可以找到一些有用的东西'],
+                notification: '搁浅的沉船',
+                buttons: {
+                    'search': { text: '搜索', nextScene: { 0.3: 'good', 0.7: 'okay', 1: 'empty' } },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'good': {
+                text: ['你找到了宝藏！'],
+                loot: { 'salvage': { min: 10, max: 25, chance: 1 }, 'gold': { min: 5, max: 15, chance: 0.8 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'okay': {
+                text: ['你找到了一些物资'],
+                loot: { 'rope': { min: 3, max: 8, chance: 0.8 }, 'salvage': { min: 5, max: 10, chance: 0.6 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'empty': {
+                text: ['什么也没找到'],
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        }
+    },
+
+    "native_village": {
+        title: '原住民村落',
+        scenes: {
+            'start': {
+                text: ['一个小型的原住民村落', '村民们警惕地看着你'],
+                notification: '原住民村落',
+                buttons: {
+                    'trade': { text: '交易', nextScene: 'trade' },
+                    'talk': { text: '交谈', nextScene: 'talk' },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'trade': {
+                text: ['村民愿意和你交易'],
+                buttons: {
+                    'buyMedicine': { text: '买草药 (10 贝壳)', cost: { 'shell': 10 }, reward: { 'medicine': 5 }, nextScene: 'trade' },
+                    'buyGem': { text: '买宝石 (30 贝壳)', cost: { 'shell': 30 }, reward: { 'gem': 1 }, nextScene: 'trade' },
+                    'back': { text: '返回', nextScene: 'start' }
+                }
+            },
+            'talk': {
+                text: ['村民告诉你一些关于这座岛的事', '据说深处有古老的神庙...'],
+                buttons: { 'leave': { text: '告辞', nextScene: 'end' } }
+            }
+        }
+    },
+
+    "ruins": {
+        title: '古老遗迹',
+        scenes: {
+            'start': {
+                text: ['古老的建筑遗迹', '充满了神秘的气息'],
+                notification: '古老的遗迹',
+                buttons: {
+                    'explore': { text: '探索', nextScene: { 0.3: 'treasure', 0.6: 'danger', 1: 'empty' } },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'treasure': {
+                text: ['你发现了古代宝藏！'],
+                loot: { 'gem': { min: 2, max: 5, chance: 1 }, 'gold': { min: 10, max: 30, chance: 0.8 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'danger': {
+                text: ['陷阱！你受了伤'],
+                damage: 5,
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'empty': {
+                text: ['什么也没找到'],
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        }
+    },
+
+    "lighthouse": {
+        title: '灯塔',
+        scenes: {
+            'start': {
+                text: ['一座废弃的灯塔', '顶部似乎还有信号设备'],
+                notification: '废弃的灯塔',
+                buttons: {
+                    'climb': { text: '爬上去', nextScene: 'top' },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'top': {
+                text: ['灯塔顶部有一台无线电', '也许可以用来求救...'],
+                buttons: {
+                    'repair': { text: '修理无线电', available: function() { return false; }, cost: { 'salvage': 20 }, nextScene: 'fixed' },
+                    'signal': { text: '使用信号枪', available: function() { return false; }, cost: { 'flare_gun': 1 }, nextScene: 'signal' },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'fixed': {
+                text: ['无线电修好了！', '你发出了求救信号...', '等待救援...'],
+                onLoad: function() { $SM.add('game.rescue_progress', 1); },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'signal': {
+                text: ['信号弹升空！', '希望有人能看到...'],
+                onLoad: function() { $SM.add('game.rescue_progress', 0.5); },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        }
+    },
+
+    "small_island": {
+        title: '小岛',
+        scenes: {
+            'start': {
+                text: ['一个小岛出现在眼前', '可以登陆探索'],
+                notification: '小岛',
+                buttons: {
+                    'land': { text: '登陆', nextScene: { 0.5: 'good', 1: 'empty' } },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'good': {
+                text: ['岛上有些东西'],
+                loot: { 'shell': { min: 5, max: 15, chance: 0.8 }, 'fish': { min: 3, max: 8, chance: 0.6 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'empty': {
+                text: ['岛上什么也没有'],
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        }
+    },
+
+    "deep_wreck": {
+        title: '深海沉船',
+        scenes: {
+            'start': {
+                text: ['海底有沉船的影子', '可以潜下去看看'],
+                notification: '深海沉船',
+                buttons: {
+                    'dive': { text: '潜水', nextScene: { 0.4: 'good', 0.8: 'okay', 1: 'danger' } },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'good': {
+                text: ['你找到了珍贵的货物！'],
+                loot: { 'gold': { min: 10, max: 25, chance: 1 }, 'gem': { min: 1, max: 3, chance: 0.6 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'okay': {
+                text: ['你找到了一些东西'],
+                loot: { 'salvage': { min: 5, max: 12, chance: 1 }, 'rope': { min: 2, max: 5, chance: 0.5 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            'danger': {
+                text: ['氧气不足！你勉强浮出水面'],
+                damage: 3,
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        }
+    },
+
+    "mystery": {
+        title: '神秘地点',
+        scenes: {
+            'start': {
+                text: ['奇怪的能量波动', '空气中弥漫着神秘的气息'],
+                notification: '神秘的能量波动',
+                buttons: {
+                    'investigate': { text: '调查', nextScene: 'investigate' },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'investigate': {
+                text: ['你发现了一个古老的传送装置', '它似乎还能运作...'],
+                buttons: {
+                    'activate': { text: '激活', nextScene: 'activate' },
+                    'leave': { text: '离开', nextScene: 'end' }
+                }
+            },
+            'activate': {
+                text: ['传送装置发出刺眼的光芒！', '你获得了神秘的力量'],
+                onLoad: function() {
+                    $SM.addPerk('mysterious_power');
+                    $SM.add('game.rescue_progress', 2);
+                },
+                loot: { 'charm': { min: 1, max: 2, chance: 1 } },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        }
+    }
+};
