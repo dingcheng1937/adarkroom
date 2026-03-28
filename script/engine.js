@@ -7,6 +7,9 @@
     SAVE_DISPLAY: 30 * 1000,
     GAME_OVER: false,
 
+    // 结局检查间隔
+    endingCheckInterval: null,
+
     //object event types
     topics: {},
 
@@ -251,6 +254,9 @@
       Engine.travelTo(Room);
 
       setTimeout(notifyAboutSound, 3000);
+
+      // 启动结局检查
+      Engine.startEndingCheck();
 
     },
     resumeAudioContext: function () {
@@ -850,6 +856,62 @@
 
       return setTimeout(callback, timeout);
 
+    },
+
+    // 启动结局检查
+    startEndingCheck: function() {
+      if (Engine.endingCheckInterval) {
+        clearInterval(Engine.endingCheckInterval);
+      }
+      // 每 30 秒检查一次结局条件
+      Engine.endingCheckInterval = setInterval(Engine.checkEndings, 30000);
+    },
+
+    // 检查结局
+    checkEndings: function() {
+      if (typeof Endings === 'undefined' || Engine.GAME_OVER) {
+        return;
+      }
+
+      var available = Endings.checkEndings();
+
+      if (available.length > 0 && !$SM.get('game.endingPrompted')) {
+        Engine.showEndingOptions(available);
+      }
+    },
+
+    // 显示结局选项
+    showEndingOptions: function(endings) {
+      $SM.set('game.endingPrompted', true);
+
+      var panel = $('<div>').attr('id', 'endingOptions').addClass('ending-options');
+      $('<h2>').text(_('你可以选择结局')).appendTo(panel);
+
+      endings.forEach(function(ending) {
+        var name = Endings.getEndingName(ending);
+        var desc = Endings.getEndingDescription(ending);
+        var btn = $('<button>').addClass('button').text(name);
+        btn.attr('title', desc);
+        btn.click(function() {
+          panel.remove();
+          Endings.triggerEnding(ending);
+          Engine.GAME_OVER = true;
+        });
+        btn.appendTo(panel);
+      });
+
+      $('<button>').addClass('button').text(_('继续游戏')).click(function() {
+        panel.remove();
+        $SM.set('game.endingPrompted', false);
+      }).appendTo(panel);
+
+      panel.appendTo('body');
+    },
+
+    // 重置游戏
+    resetGame: function() {
+      Engine.deleteSave(true);
+      location.reload();
     }
   };
 
