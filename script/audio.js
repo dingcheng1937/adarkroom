@@ -32,9 +32,29 @@ const AudioEngine = {
         try {
             AudioEngine._audioContext = new (window.AudioContext || window.webkitAudioContext);
             AudioEngine._createMasterChannel();
+            // 添加用户交互恢复 AudioContext 的监听
+            AudioEngine._addResumeListener();
         } catch(e) {
             console.error('初始化音频上下文失败:', e);
             AudioEngine._initialized = false;
+        }
+    },
+    _addResumeListener: function () {
+        // 在用户首次交互时恢复 AudioContext
+        const resumeAudio = function() {
+            if (AudioEngine._audioContext && AudioEngine._audioContext.state === 'suspended') {
+                AudioEngine._audioContext.resume();
+            }
+        };
+        // 监听常见的用户交互事件
+        document.addEventListener('click', resumeAudio, { once: false });
+        document.addEventListener('keydown', resumeAudio, { once: false });
+        document.addEventListener('touchstart', resumeAudio, { once: false });
+    },
+    _resumeAudioContext: function () {
+        // 播放前检查并恢复 AudioContext
+        if (AudioEngine._audioContext && AudioEngine._audioContext.state === 'suspended') {
+            AudioEngine._audioContext.resume();
         }
     },
     _createMasterChannel: function () {
@@ -58,6 +78,7 @@ const AudioEngine = {
         return buffer;
     },
     _playSound: function (buffer) {
+        AudioEngine._resumeAudioContext();
         if (AudioEngine._currentSoundEffectAudio &&
             AudioEngine._currentSoundEffectAudio.source.buffer == buffer) {
             return;
@@ -81,6 +102,7 @@ const AudioEngine = {
         };
     },
     _playBackgroundMusic: function (buffer) {
+        AudioEngine._resumeAudioContext();
         const source = AudioEngine._audioContext.createBufferSource();
         source.buffer = buffer;
         source.loop = true;
@@ -114,6 +136,7 @@ const AudioEngine = {
         };
     },
     _playEventMusic: function (buffer) {
+        AudioEngine._resumeAudioContext();
         const source = AudioEngine._audioContext.createBufferSource();
         source.buffer = buffer;
         source.loop = true;

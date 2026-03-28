@@ -676,7 +676,7 @@
 
       const slider = $('#locationSlider');
       const stores = $('#storesContainer');
-      const panelIndex = $.'.location').index(module.panel);
+      const panelIndex = $('.location').index(module.panel);
       const diff = Math.abs(panelIndex - currentIndex);
       slider.animate({left: -(panelIndex * 700) + 'px'}, 300 * diff);
 
