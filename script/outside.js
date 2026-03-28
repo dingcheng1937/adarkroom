@@ -109,35 +109,41 @@ var Outside = {
 		}
 	},
 	TrapDrops: [
+		// 常见掉落 (50%) - 贝壳
 		{
-			rollUnder: 0.5,
-			name: 'fur',
-			message: _('scraps of fur')
+			rollUnder: 0.50,
+			name: 'shell',
+			message: _('一些贝壳')
 		},
+		// 较常见掉落 (25%) - 鱼
 		{
 			rollUnder: 0.75,
-			name: 'meat',
-			message: _('bits of meat')
+			name: 'fish',
+			message: _('几条鱼')
 		},
+		// 少见掉落 (10%) - 绳索
 		{
 			rollUnder: 0.85,
-			name: 'scales',
-			message: _('strange scales')
+			name: 'rope',
+			message: _('一截绳索')
 		},
+		// 稀有掉落 (7%) - 漂流物
 		{
-			rollUnder: 0.93,
-			name: 'teeth',
-			message: _('scattered teeth')
+			rollUnder: 0.92,
+			name: 'salvage',
+			message: _('漂流物')
 		},
+		// 很稀有掉落 (5%) - 草药
 		{
-			rollUnder: 0.995,
-			name: 'cloth',
-			message: _('tattered cloth')
+			rollUnder: 0.97,
+			name: 'medicine',
+			message: _('草药')
 		},
+		// 极稀有掉落 (3%) - 护身符
 		{
 			rollUnder: 1.0,
 			name: 'charm',
-			message: _('a crudely made charm')
+			message: _('一个护身符')
 		}
 	],
 	

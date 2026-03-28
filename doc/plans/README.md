@@ -10,7 +10,7 @@
 | 阶段 | 名称 | 任务数 | 预计时间 | 状态 |
 |------|------|--------|----------|------|
 | Phase 0 | 项目初始化 | 2 | 0.5天 | ✅ 完成 |
-| Phase 1 | 核心资源系统 | 4 | 2天 | 进行中 |
+| Phase 1 | 核心资源系统 | 4 | 2天 | ✅ 完成 |
 | Phase 2 | 建筑与制作 | 3 | 2天 | 待开始 |
 | Phase 3 | 生存机制 | 2 | 1.5天 | 待开始 |
 | Phase 4 | 探索系统 | 3 | 2天 | 待开始 |
@@ -37,7 +37,7 @@
 | T-101 | 资源映射表 | [T-101_resource_mapping.md](T-101_resource_mapping.md) | P0 | ✅ 完成 |
 | T-102 | 语言文件重构 | [T-102_language_files.md](T-102_language_files.md) | P0 | ✅ 完成 |
 | T-103 | 工人产出系统 | [T-103_worker_income.md](T-103_worker_income.md) | P0 | ✅ 完成 |
-| T-104 | 陷阱掉落系统 | [T-104_trap_drops.md](T-104_trap_drops.md) | P0 | 待开始 |
+| T-104 | 陷阱掉落系统 | [T-104_trap_drops.md](T-104_trap_drops.md) | P0 | ✅ 完成 |
 
 ### Phase 2: 建筑与制作
 
