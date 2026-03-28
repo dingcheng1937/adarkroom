@@ -199,6 +199,141 @@ global.World = {
   }
 };
 
+// Enemies 模块定义
+global.Enemies = {
+  'crab': {
+    name: '大螃蟹',
+    chara: 'C',
+    health: 3,
+    damage: 1,
+    hit: 0.8,
+    attackDelay: 2,
+    terrain: [1],  // BEACH
+    maxDistance: 10,
+    loot: {
+      'shell': { min: 1, max: 3, chance: 0.9 },
+      'fish': { min: 1, max: 2, chance: 0.4 }
+    }
+  },
+  'wild_boar': {
+    name: '野猪',
+    chara: 'P',
+    health: 5,
+    damage: 2,
+    hit: 0.8,
+    attackDelay: 2,
+    terrain: [2],  // JUNGLE
+    maxDistance: 15,
+    loot: {
+      'fish': { min: 2, max: 4, chance: 0.9 },
+      'rope': { min: 1, max: 2, chance: 0.4 }
+    }
+  },
+  'snake': {
+    name: '毒蛇',
+    chara: 'S',
+    health: 2,
+    damage: 3,
+    hit: 0.7,
+    attackDelay: 1,
+    terrain: [2, 4],  // JUNGLE, SWAMP
+    maxDistance: 20,
+    special: 'poison',
+    loot: {
+      'medicine': { min: 1, max: 2, chance: 0.6 }
+    }
+  },
+  'rock_golem': {
+    name: '岩石怪',
+    chara: 'R',
+    health: 8,
+    damage: 3,
+    hit: 0.7,
+    attackDelay: 3,
+    terrain: [3],  // ROCKS
+    maxDistance: 25,
+    loot: {
+      'stone': { min: 3, max: 8, chance: 0.9 },
+      'iron': { min: 1, max: 3, chance: 0.5 }
+    }
+  },
+  'shark': {
+    name: '鲨鱼',
+    chara: 'H',
+    health: 8,
+    damage: 4,
+    hit: 0.8,
+    attackDelay: 2,
+    terrain: [6, 7],  // WATER, DEEP_WATER
+    maxDistance: 30,
+    loot: {
+      'fish': { min: 5, max: 10, chance: 0.9 },
+      'gem': { min: 1, max: 1, chance: 0.2 }
+    }
+  },
+  'bear': {
+    name: '熊',
+    chara: 'B',
+    health: 15,
+    damage: 6,
+    hit: 0.8,
+    attackDelay: 3,
+    terrain: [5],  // MOUNTAIN
+    maxDistance: 30,
+    loot: {
+      'fish': { min: 10, max: 15, chance: 0.9 },
+      'gem': { min: 1, max: 2, chance: 0.3 }
+    }
+  },
+  'pirate_ghost': {
+    name: '海盗幽灵',
+    chara: 'G',
+    health: 10,
+    damage: 4,
+    hit: 0.8,
+    attackDelay: 1,
+    terrain: [7],  // DEEP_WATER
+    maxDistance: 30,
+    special: 'ghost',
+    loot: {
+      'gold': { min: 10, max: 30, chance: 1.0 },
+      'gem': { min: 1, max: 3, chance: 0.5 }
+    }
+  },
+
+  getByTerrain: function(terrain, distance) {
+    var result = [];
+    for (var id in this) {
+      if (typeof this[id] === 'function') continue;
+      var enemy = this[id];
+      if (enemy.terrain && enemy.terrain.includes(terrain)) {
+        if (!enemy.maxDistance || distance <= enemy.maxDistance) {
+          result.push(id);
+        }
+      }
+    }
+    return result;
+  },
+
+  getRandom: function(terrain, distance) {
+    var possible = this.getByTerrain(terrain, distance);
+    if (possible.length === 0) return null;
+    return possible[Math.floor(Math.random() * possible.length)];
+  },
+
+  getEncounterChance: function(terrain, isDay) {
+    var baseChance = 0.15;
+    var props = global.World.TerrainProperties[terrain];
+    if (props) {
+      baseChance += props.danger * 0.3;
+    }
+    if (!isDay) {
+      baseChance *= 1.5;
+    }
+    return Math.min(baseChance, 0.6);
+  }
+};
+
 global.Resources = {
     TYPES: {
         BASIC: ['wood', 'stone', 'palm_leaf', 'rope', 'shell', 'leather', 'bait'],
