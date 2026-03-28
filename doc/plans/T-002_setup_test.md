@@ -112,10 +112,10 @@ describe('Test Framework', () => {
 
 ### 人工验证清单
 
-- [ ] 执行 `npm test` 所有测试通过
-- [ ] 测试框架可以正常 import 项目代码
-- [ ] localStorage mock 工作正常
-- [ ] jQuery mock 工作正常
+- [x] 执行 `npm test` 所有测试通过
+- [x] 测试框架可以正常 import 项目代码
+- [x] localStorage mock 工作正常
+- [x] jQuery mock 工作正常
 
 ---
 
