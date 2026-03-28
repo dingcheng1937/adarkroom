@@ -521,3 +521,429 @@ global.Resources = {
         return this.NAMES.hasOwnProperty(id);
     }
 };
+
+// 添加 cloth 资源（原版游戏遗留）
+Resources.NAMES['cloth'] = '布料';
+Resources.DESCRIPTIONS['cloth'] = '从漂流物中收集的布料';
+Resources.ICONS['cloth'] = '🧵';
+Resources.MAX_STACK['cloth'] = 100;
+
+// AudioLibrary 模拟
+global.AudioLibrary = {
+    EVENT_NOMAD: 'event_nomad',
+    EVENT_NOISES_OUTSIDE: 'event_noises_outside',
+    EVENT_NOISES_INSIDE: 'event_noises_inside',
+    EVENT_BEGGAR: 'event_beggar',
+    EVENT_SHADY_BUILDER: 'event_shady_builder',
+    EVENT_MYSTERIOUS_WANDERER: 'event_mysterious_wanderer',
+    EVENT_SCOUT: 'event_scout',
+    EVENT_WANDERING_MASTER: 'event_wandering_master',
+    EVENT_SICK_MAN: 'event_sick_man'
+};
+
+// Events 对象
+global.Events = {
+    Room: [],
+    saveDelay: function() {}
+};
+
+// $SM (StateManager) 模拟
+global.$SM = {
+    data: {},
+    get: function(key, defaultValue) {
+        var parts = key.split(/[.\[\]"]/).filter(function(p) { return p; });
+        var current = this.data;
+        for (var i = 0; i < parts.length; i++) {
+            if (current === undefined || current === null) return defaultValue;
+            current = current[parts[i]];
+        }
+        return current !== undefined ? current : defaultValue;
+    },
+    set: function(key, value) {
+        var parts = key.split(/[.\[\]"]/).filter(function(p) { return p; });
+        var current = this.data;
+        for (var i = 0; i < parts.length - 1; i++) {
+            if (current[parts[i]] === undefined) {
+                current[parts[i]] = {};
+            }
+            current = current[parts[i]];
+        }
+        current[parts[parts.length - 1]] = value;
+    },
+    add: function(key, value) {
+        var current = this.get(key, 0);
+        this.set(key, current + value);
+    },
+    addM: function(parent, obj) {
+        for (var key in obj) {
+            this.add(parent + '["' + key + '"]', obj[key]);
+        }
+    },
+    hasPerk: function(perk) {
+        return false;
+    },
+    addPerk: function(perk) {
+        // 模拟添加 perk
+    }
+};
+
+// Room 模块模拟
+global.Room = {
+    name: 'Room'
+};
+
+// World.applyMap 模拟
+global.World.applyMap = function() {};
+
+// Events.Room 数据 - 荒岛求生主题
+global.Events.Room = [
+    {
+        title: '漂流者',
+        isAvailable: function() {
+            return Engine.activeModule == Room &&
+                   $SM.get('game.buildings["fire"]', true) > 0 &&
+                   $SM.get('stores.shell', true) >= 10;
+        },
+        scenes: {
+            'start': {
+                text: ['远处有个木筏在漂流...', '上面似乎有人！'],
+                notification: '有人靠近了',
+                blink: true,
+                buttons: {
+                    'help': { text: '救援', cost: { 'rope': 3 }, nextScene: { 0.7: 'grateful', 0.9: 'neutral', 1: 'hostile' } },
+                    'watch': { text: '观察', nextScene: 'watch' },
+                    'ignore': { text: '无视', nextScene: 'end' }
+                }
+            },
+            'grateful': { text: ['你把人救上岸', '他非常感激，决定留下来帮忙'], reward: { 'population': 1 }, buttons: { 'welcome': { text: '欢迎', nextScene: 'end' } } },
+            'neutral': { text: ['你把人救上岸', '他休息了一下就离开了', '留下了一些东西表示感谢'], reward: { 'shell': 20, 'fish': 10 }, buttons: { 'goodbye': { text: '再见', nextScene: 'end' } } },
+            'hostile': { text: ['你试图救人，但对方有敌意！', '不得不自卫...'], combat: 'pirate_ghost', buttons: { 'fight': { text: '战斗', nextScene: 'end' } } },
+            'watch': { text: ['你静静地看着...', '木筏慢慢飘走了'], buttons: { 'continue': { text: '继续', nextScene: 'end' } } }
+        },
+        audio: AudioLibrary.EVENT_NOMAD
+    },
+    {
+        title: '海鸥',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('stores.fish', true) >= 5;
+        },
+        scenes: {
+            'start': {
+                text: ['一群海鸥在头顶盘旋', '它们盯着你的鱼...'],
+                notification: '海鸥来了',
+                blink: true,
+                buttons: {
+                    'chase': { text: '驱赶', nextScene: { 0.7: 'success', 1: 'fail' } },
+                    'feed': { text: '喂食 (损失 2 鱼)', cost: { 'fish': 2 }, nextScene: 'fed' },
+                    'ignore': { text: '无视', nextScene: 'steal' }
+                }
+            },
+            'success': { text: ['海鸥被赶走了'], buttons: { 'continue': { text: '继续', nextScene: 'end' } } },
+            'fail': { text: ['海鸥俯冲下来', '偷走了一些鱼！'], penalty: { 'fish': -5 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } },
+            'fed': { text: ['海鸥吃饱了', '有一只留下来陪伴你'], reward: { 'charm': 1 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } },
+            'steal': { text: ['海鸥趁机偷走了鱼！', '损失惨重...'], penalty: { 'fish': -10 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } }
+        },
+        audio: AudioLibrary.EVENT_NOISES_OUTSIDE
+    },
+    {
+        title: '风暴',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('game.buildings["shelter"]', true) > 0 && Math.random() < 0.05;
+        },
+        scenes: {
+            'start': {
+                text: ['天空突然变暗...', '暴风雨来了！'],
+                notification: '暴风雨！',
+                blink: true,
+                buttons: {
+                    'hide': { text: '躲进遮蔽所', nextScene: { 0.8: 'safe', 1: 'damaged' } },
+                    'prepare': { text: '加固建筑', cost: { 'wood': 10, 'rope': 5 }, nextScene: 'prepared' }
+                }
+            },
+            'safe': { text: ['风暴过去了', '你平安无事'], reward: { 'water': 20 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } },
+            'damaged': { text: ['风暴造成了损失', '一些建筑受损了'], penalty: { 'wood': -20 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } },
+            'prepared': { text: ['多亏了加固', '风暴没有造成任何损失', '还收集了很多雨水！'], reward: { 'water': 50 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } }
+        },
+        audio: AudioLibrary.EVENT_NOISES_INSIDE
+    },
+    {
+        title: '漂流物',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('game.buildings["dock"]', true) > 0;
+        },
+        scenes: {
+            'start': {
+                text: ['海面上漂来一个箱子', '看起来是从沉船上来的'],
+                notification: '发现漂流物',
+                blink: true,
+                buttons: {
+                    'retrieve': { text: '打捞', nextScene: { 0.6: 'good', 0.9: 'okay', 1: 'empty' } },
+                    'ignore': { text: '无视', nextScene: 'end' }
+                }
+            },
+            'good': { text: ['箱子里有很多有用的东西！'], reward: { 'salvage': 15, 'gold': 5, 'rope': 5 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } },
+            'okay': { text: ['箱子里有几样东西'], reward: { 'rope': 5, 'palm_leaf': 3 }, buttons: { 'continue': { text: '继续', nextScene: 'end' } } },
+            'empty': { text: ['箱子是空的...', '或者已经被人拿走了'], buttons: { 'continue': { text: '继续', nextScene: 'end' } } }
+        },
+        audio: AudioLibrary.EVENT_BEGGAR
+    },
+    {
+        title: '路过商人',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('stores.shell', true) > 0;
+        },
+        scenes: {
+            'start': {
+                text: ['一个商人划着小船靠岸', '他有很多东西可以交易'],
+                notification: '商人来了',
+                blink: true,
+                buttons: {
+                    'buyBait': { text: '买诱饵 (10 贝壳)', cost: { 'shell': 10 }, reward: { 'bait': 1 }, notification: '有了诱饵，陷阱更有效了' },
+                    'buyCompass': { text: '买指南针 (100 贝壳)', cost: { 'shell': 100 }, available: function() { return $SM.get('stores.compass', true) < 1; }, reward: { 'compass': 1 }, notification: '指南针有些旧了，但还能用' },
+                    'buyRope': { text: '买绳索 (20 贝壳)', cost: { 'shell': 20 }, reward: { 'rope': 5 } },
+                    'goodbye': { text: '告别', nextScene: 'end' }
+                }
+            }
+        },
+        audio: AudioLibrary.EVENT_NOMAD
+    },
+    {
+        title: '神秘漂流者',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('stores.wood');
+        },
+        scenes: {
+            start: {
+                text: ['一个漂流者乘着木筏到来', '他说如果能带上木材离开', '回来时会带更多好东西'],
+                notification: '神秘漂流者来了',
+                blink: true,
+                buttons: {
+                    'wood50': { text: '给 50 木材', cost: {wood: 50}, nextScene: { 1: 'wood50'} },
+                    'wood200': { text: '给 200 木材', cost: {wood: 200}, nextScene: { 1: 'wood200' } },
+                    'deny': { text: '拒绝', nextScene: 'end' }
+                }
+            },
+            'wood50': {
+                text: ['漂流者载着木材离开了'],
+                action: function(inputDelay) {
+                    var delay = inputDelay || false;
+                    Events.saveDelay(function() {
+                        $SM.add('stores.wood', 150);
+                        Notifications.notify(Room, '神秘漂流者回来了，带来更多木材！');
+                    }, 'Room[5].scenes.wood50.action', delay);
+                },
+                onLoad: function() {
+                    if(Math.random() < 0.5) { this.action(60); }
+                },
+                buttons: { 'leave': { text: '告别', nextScene: 'end' } }
+            },
+            'wood200': {
+                text: ['漂流者载着木材离开了'],
+                action: function(inputDelay) {
+                    var delay = inputDelay || false;
+                    Events.saveDelay(function() {
+                        $SM.add('stores.wood', 800);
+                        Notifications.notify(Room, '神秘漂流者回来了，带来大量木材！');
+                    }, 'Room[5].scenes.wood200.action', delay);
+                },
+                onLoad: function() {
+                    if(Math.random() < 0.3) { this.action(60); }
+                },
+                buttons: { 'leave': { text: '告别', nextScene: 'end' } }
+            }
+        },
+        audio: AudioLibrary.EVENT_MYSTERIOUS_WANDERER
+    },
+    {
+        title: '探险家',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('features.location.world');
+        },
+        scenes: {
+            'start': {
+                text: ['一个探险家来到营地', '他说可以去探查周围的海域'],
+                notification: '探险家来访',
+                blink: true,
+                buttons: {
+                    'buyMap': { text: '买地图', cost: { 'shell': 50, 'fish': 20 }, available: function() { return !World.seenAll; }, notification: '地图揭示了新区域', onChoose: World.applyMap },
+                    'learn': { text: '学习探险技巧', cost: { 'shell': 200, 'fish': 50, 'gem': 5 }, available: function() { return !$SM.hasPerk('scout'); }, onChoose: function() { $SM.addPerk('scout'); } },
+                    'leave': { text: '告别', nextScene: 'end' }
+                }
+            }
+        },
+        audio: AudioLibrary.EVENT_SCOUT
+    },
+    {
+        title: '武术大师',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('features.location.world');
+        },
+        scenes: {
+            'start': {
+                text: ['一位老者来到营地', '他微笑着请求借宿一晚'],
+                notification: '武术大师来访',
+                blink: true,
+                buttons: {
+                    'agree': { text: '同意', cost: { 'dried_fish': 50, 'shell': 50, 'torch': 1 }, nextScene: {1: 'agree'} },
+                    'deny': { text: '拒绝', nextScene: 'end' }
+                }
+            },
+            'agree': {
+                text: ['作为回报，大师传授了他的技艺'],
+                buttons: {
+                    'evasion': { text: '闪避术', available: function() { return !$SM.hasPerk('evasive'); }, onChoose: function() { $SM.addPerk('evasive'); }, nextScene: 'end' },
+                    'precision': { text: '精准打击', available: function() { return !$SM.hasPerk('precise'); }, onChoose: function() { $SM.addPerk('precise'); }, nextScene: 'end' },
+                    'force': { text: '力量强化', available: function() { return !$SM.hasPerk('barbarian'); }, onChoose: function() { $SM.addPerk('barbarian'); }, nextScene: 'end' },
+                    'nothing': { text: '不需要', nextScene: 'end' }
+                }
+            }
+        },
+        audio: AudioLibrary.EVENT_WANDERING_MASTER
+    },
+    {
+        title: '病人',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('stores.medicine', true) > 0;
+        },
+        scenes: {
+            'start': {
+                text: ['一个虚弱的人踉跄着走来', '他请求给予一些草药'],
+                notification: '病人求助',
+                blink: true,
+                buttons: {
+                    'help': { text: '给 1 草药', cost: { 'medicine': 1 }, notification: '病人服下了草药', nextScene: { 0.1: 'gem', 0.3: 'gold', 0.5: 'shell', 1.0: 'nothing' } },
+                    'ignore': { text: '让他离开', nextScene: 'end' }
+                }
+            },
+            'gem': { text: ['病人非常感激', '他留下了一颗闪亮的宝石'], reward: { 'gem': 2 }, buttons: { 'bye': { text: '告别', nextScene: 'end' } } },
+            'gold': { text: ['病人非常感激', '他留下了一些金币'], reward: { 'gold': 10 }, buttons: { 'bye': { text: '告别', nextScene: 'end' } } },
+            'shell': { text: ['病人非常感激', '他只有一些贝壳可以给你'], reward: { 'shell': 10 }, buttons: { 'bye': { text: '告别', nextScene: 'end' } } },
+            'nothing': { text: ['病人表示感谢后离开了'], buttons: { 'bye': { text: '告别', nextScene: 'end' } } }
+        },
+        audio: AudioLibrary.EVENT_SICK_MAN
+    },
+    {
+        title: '可疑的建造者',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('game.buildings["hut"]', true) >= 5 && $SM.get('game.buildings["hut"]', true) < 20;
+        },
+        scenes: {
+            'start': {
+                text: ['一个可疑的建造者路过', '他说可以便宜帮你建一个小屋'],
+                notification: '可疑的建造者路过',
+                buttons: {
+                    'build': { text: '200 木材', cost: { 'wood' : 200 }, nextScene: {0.6: 'steal', 1: 'build'} },
+                    'deny': { text: '拒绝', nextScene: 'end' }
+                }
+            },
+            'steal': { text: ['可疑的建造者带着你的木材消失了！'], notification: '建造者偷走了木材', buttons: { 'end': { text: '回去', nextScene: 'end' } } },
+            'build': {
+                text: ['建造者建好了一个小屋'],
+                notification: '小屋建成',
+                onLoad: function() {
+                    var n = $SM.get('game.buildings["hut"]', true);
+                    if(n < 20){ $SM.set('game.buildings["hut"]', n + 1); }
+                },
+                buttons: { 'end': { text: '回去', nextScene: 'end' } }
+            }
+        },
+        audio: AudioLibrary.EVENT_SHADY_BUILDER
+    },
+    {
+        title: '奇怪的响声',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('stores.wood');
+        },
+        scenes: {
+            'start': {
+                text: ['墙外传来沙沙声', '不知道是什么...'],
+                notification: '外面有奇怪的声音',
+                blink: true,
+                buttons: {
+                    'investigate': { text: '查看', nextScene: { 0.3: 'stuff', 1: 'nothing' } },
+                    'ignore': { text: '无视', nextScene: 'end' }
+                }
+            },
+            'nothing': { text: ['模糊的黑影一闪而过', '声音消失了'], buttons: { 'backinside': { text: '回去', nextScene: 'end' } } },
+            'stuff': { reward: { wood: 80, shell: 5 }, text: ['门口放着一捆木柴', '上面绑着几枚贝壳', '夜很静'], buttons: { 'backinside': { text: '回去', nextScene: 'end' } } }
+        },
+        audio: AudioLibrary.EVENT_NOISES_OUTSIDE
+    },
+    {
+        title: '仓库响声',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('stores.wood');
+        },
+        scenes: {
+            start: {
+                text: ['仓库里传来抓挠声', '里面有什么东西'],
+                notification: '仓库里有动静',
+                blink: true,
+                buttons: {
+                    'investigate': { text: '查看', nextScene: { 0.4: 'iron', 0.7: 'shell', 1: 'palm_leaf' } },
+                    'ignore': { text: '无视', nextScene: 'end' }
+                }
+            },
+            iron: {
+                text: ['少了一些木材', '地上散落着铁矿石'],
+                onLoad: function() {
+                    var numWood = $SM.get('stores.wood', true);
+                    numWood = Math.floor(numWood * 0.1);
+                    if(numWood === 0) numWood = 1;
+                    var numIron = Math.floor(numWood / 5);
+                    if(numIron === 0) numIron = 1;
+                    $SM.addM('stores', {'wood': -numWood, 'iron': numIron});
+                },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            shell: {
+                text: ['少了一些木材', '地上散落着贝壳'],
+                onLoad: function() {
+                    var numWood = $SM.get('stores.wood', true);
+                    numWood = Math.floor(numWood * 0.1);
+                    if(numWood === 0) numWood = 1;
+                    var numShell = Math.floor(numWood / 3);
+                    if(numShell === 0) numShell = 1;
+                    $SM.addM('stores', {'wood': -numWood, 'shell': numShell});
+                },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            },
+            palm_leaf: {
+                text: ['少了一些木材', '地上散落着棕榈叶'],
+                onLoad: function() {
+                    var numWood = $SM.get('stores.wood', true);
+                    numWood = Math.floor(numWood * 0.1);
+                    if(numWood === 0) numWood = 1;
+                    var numLeaf = Math.floor(numWood / 4);
+                    if(numLeaf === 0) numLeaf = 1;
+                    $SM.addM('stores', {'wood': -numWood, 'palm_leaf': numLeaf});
+                },
+                buttons: { 'leave': { text: '离开', nextScene: 'end' } }
+            }
+        },
+        audio: AudioLibrary.EVENT_NOISES_INSIDE
+    },
+    {
+        title: '乞讨者',
+        isAvailable: function() {
+            return Engine.activeModule == Room && $SM.get('stores.shell');
+        },
+        scenes: {
+            start: {
+                text: ['一个衣衫褴褛的人来到营地', '他请求一些贝壳换取食物'],
+                notification: '乞讨者来了',
+                blink: true,
+                buttons: {
+                    '30shell': { text: '给 30 贝壳', cost: {shell: 30}, nextScene: { 0.5: 'iron', 0.8: 'rope', 1: 'palm_leaf' } },
+                    '60shell': { text: '给 60 贝壳', cost: {shell: 60}, nextScene: { 0.5: 'rope', 0.8: 'iron', 1: 'gem' } },
+                    'deny': { text: '拒绝', nextScene: 'end' }
+                }
+            },
+            iron: { reward: { iron: 10 }, text: ['乞讨者表示感谢', '留下了一些铁矿石'], buttons: { 'leave': { text: '告别', nextScene: 'end' } } },
+            rope: { reward: { rope: 10 }, text: ['乞讨者表示感谢', '留下了一些绳索'], buttons: { 'leave': { text: '告别', nextScene: 'end' } } },
+            palm_leaf: { reward: { palm_leaf: 15 }, text: ['乞讨者表示感谢', '留下了一些棕榈叶'], buttons: { 'leave': { text: '告别', nextScene: 'end' } } },
+            gem: { reward: { gem: 2 }, text: ['乞讨者非常感激', '他拿出了一颗宝石'], buttons: { 'leave': { text: '告别', nextScene: 'end' } } }
+        },
+        audio: AudioLibrary.EVENT_BEGGAR
+    }
+];
