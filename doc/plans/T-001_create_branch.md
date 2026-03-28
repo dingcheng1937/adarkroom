@@ -40,9 +40,9 @@ git push -u origin feature/island-survival
 
 ### 人工验证清单
 
-- [ ] 执行 `git branch` 确认当前在 `feature/island-survival` 分支
-- [ ] 执行 `git log` 确认历史记录正确
-- [ ] 在远程仓库确认分支已创建
+- [x] 执行 `git branch` 确认当前在 `feature/island-survival` 分支
+- [x] 执行 `git log` 确认历史记录正确
+- [ ] 在远程仓库确认分支已创建 (网络问题，稍后推送)
 
 ---
 
