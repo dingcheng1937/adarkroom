@@ -44,7 +44,7 @@
 | 任务ID | 名称 | 文档 | 优先级 | 状态 |
 |--------|------|------|--------|------|
 | T-201 | 建筑配方系统 | [T-201_building_recipes.md](T-201_building_recipes.md) | P0 | ✅ 完成 |
-| T-202 | 交易系统 | [T-202_trade_system.md](T-202_trade_system.md) | P1 | 待开始 |
+| T-202 | 交易系统 | [T-202_trade_system.md](T-202_trade_system.md) | P1 | ✅ 完成 |
 | T-203 | 工具与武器 | [T-203_tools_weapons.md](T-203_tools_weapons.md) | P1 | 待开始 |
 
 ### Phase 3: 生存机制
