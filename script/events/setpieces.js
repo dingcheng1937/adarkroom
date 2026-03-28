@@ -3583,5 +3583,472 @@ Events.Setpieces = {
 			}
 		},
 		audio: AudioLibrary.LANDMARK_DESTROYED_VILLAGE
+	},
+
+	// === 岛屿地标场景 (T-402) ===
+
+	"freshwater": {  // 淡水潭
+		title: _('淡水潭'),
+		scenes: {
+			'start': {
+				text: [
+					_('你发现了一个清澈的淡水潭'),
+					_('水很干净，可以饮用')
+				],
+				notification: _('清澈的淡水潭'),
+				buttons: {
+					'drink': {
+						text: _('喝水'),
+						onLoad: function() {
+							$SM.set('character.water', World.getMaxWater());
+						},
+						nextScene: 'end'
+					},
+					'fill': {
+						text: _('装满水袋'),
+						available: function() {
+							return $SM.get('stores.water_skin', true) > 0;
+						},
+						onLoad: function() {
+							$SM.set('character.water', World.getMaxWater());
+						},
+						nextScene: 'end'
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			}
+		}
+	},
+
+	"abandoned_camp": {  // 废弃营地
+		title: _('废弃营地'),
+		scenes: {
+			'start': {
+				text: [
+					_('一个废弃的营地'),
+					_('看起来有人在这里待过')
+				],
+				notification: _('废弃的营地'),
+				buttons: {
+					'search': {
+						text: _('搜索'),
+						nextScene: { 0.4: 'good', 0.7: 'okay', 1: 'empty' }
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'good': {
+				text: [_('你找到了有用的物资！')],
+				loot: {
+					'rope': { min: 3, max: 8, chance: 0.8 },
+					'palm_leaf': { min: 5, max: 10, chance: 0.6 },
+					'medicine': { min: 1, max: 3, chance: 0.4 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'okay': {
+				text: [_('你找到了一些东西')],
+				loot: {
+					'rope': { min: 1, max: 3, chance: 0.6 },
+					'wood': { min: 3, max: 6, chance: 0.5 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'empty': {
+				text: [_('什么也没找到')],
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			}
+		}
+	},
+
+	"shipwreck": {  // 沉船
+		title: _('沉船'),
+		scenes: {
+			'start': {
+				text: [
+					_('一艘大船搁浅在礁石上'),
+					_('看起来可以找到一些有用的东西')
+				],
+				notification: _('搁浅的沉船'),
+				buttons: {
+					'search': {
+						text: _('搜索'),
+						nextScene: { 0.3: 'good', 0.7: 'okay', 1: 'empty' }
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'good': {
+				text: [_('你找到了宝藏！')],
+				loot: {
+					'salvage': { min: 10, max: 25, chance: 1 },
+					'gold': { min: 5, max: 15, chance: 0.8 },
+					'gem': { min: 1, max: 2, chance: 0.3 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'okay': {
+				text: [_('你找到了一些物资')],
+				loot: {
+					'rope': { min: 3, max: 8, chance: 0.8 },
+					'salvage': { min: 5, max: 10, chance: 0.6 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'empty': {
+				text: [_('什么也没找到')],
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			}
+		}
+	},
+
+	"native_village": {  // 原住民村落
+		title: _('原住民村落'),
+		scenes: {
+			'start': {
+				text: [
+					_('一个小型的原住民村落'),
+					_('村民们警惕地看着你')
+				],
+				notification: _('原住民村落'),
+				buttons: {
+					'trade': {
+						text: _('交易'),
+						nextScene: 'trade'
+					},
+					'talk': {
+						text: _('交谈'),
+						nextScene: 'talk'
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'trade': {
+				text: [_('村民愿意和你交易')],
+				buttons: {
+					'buyMedicine': {
+						text: _('买草药 (10 贝壳)'),
+						cost: { 'shell': 10 },
+						reward: { 'medicine': 5 },
+						nextScene: 'trade'
+					},
+					'buyGem': {
+						text: _('买宝石 (30 贝壳)'),
+						cost: { 'shell': 30 },
+						reward: { 'gem': 1 },
+						nextScene: 'trade'
+					},
+					'back': {
+						text: _('返回'),
+						nextScene: 'start'
+					}
+				}
+			},
+			'talk': {
+				text: [
+					_('村民告诉你一些关于这座岛的事'),
+					_('据说深处有古老的神庙...')
+				],
+				buttons: {
+					'leave': {
+						text: _('告辞'),
+						nextScene: 'end'
+					}
+				}
+			}
+		}
+	},
+
+	"ruins": {  // 遗迹
+		title: _('古老遗迹'),
+		scenes: {
+			'start': {
+				text: [
+					_('古老的建筑遗迹'),
+					_('充满了神秘的气息')
+				],
+				notification: _('古老的遗迹'),
+				buttons: {
+					'explore': {
+						text: _('探索'),
+						nextScene: { 0.3: 'treasure', 0.6: 'danger', 1: 'empty' }
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'treasure': {
+				text: [_('你发现了古代宝藏！')],
+				loot: {
+					'gem': { min: 2, max: 5, chance: 1 },
+					'gold': { min: 10, max: 30, chance: 0.8 },
+					'charm': { min: 1, max: 1, chance: 0.3 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'danger': {
+				text: [_('陷阱！你受了伤')],
+				damage: 5,
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'empty': {
+				text: [_('什么也没找到')],
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			}
+		}
+	},
+
+	"lighthouse": {  // 灯塔
+		title: _('灯塔'),
+		scenes: {
+			'start': {
+				text: [
+					_('一座废弃的灯塔'),
+					_('顶部似乎还有信号设备')
+				],
+				notification: _('废弃的灯塔'),
+				buttons: {
+					'climb': {
+						text: _('爬上去'),
+						nextScene: 'top'
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'top': {
+				text: [
+					_('灯塔顶部有一台无线电'),
+					_('也许可以用来求救...')
+				],
+				buttons: {
+					'repair': {
+						text: _('修理无线电'),
+						available: function() {
+							return $SM.get('stores.salvage', true) >= 20;
+						},
+						cost: { 'salvage': 20 },
+						nextScene: 'fixed'
+					},
+					'signal': {
+						text: _('使用信号枪'),
+						available: function() {
+							return $SM.get('stores.flare_gun', true) > 0;
+						},
+						cost: { 'flare_gun': 1 },
+						nextScene: 'signal'
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'fixed': {
+				text: [
+					_('无线电修好了！'),
+					_('你发出了求救信号...'),
+					_('等待救援...')
+				],
+				onLoad: function() {
+					$SM.add('game.rescue_progress', 1);
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'signal': {
+				text: [
+					_('信号弹升空！'),
+					_('希望有人能看到...')
+				],
+				onLoad: function() {
+					$SM.add('game.rescue_progress', 0.5);
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			}
+		}
+	},
+
+	"small_island": {  // 小岛
+		title: _('小岛'),
+		scenes: {
+			'start': {
+				text: [
+					_('一个小岛出现在眼前'),
+					_('可以登陆探索')
+				],
+				notification: _('小岛'),
+				buttons: {
+					'land': {
+						text: _('登陆'),
+						nextScene: { 0.5: 'good', 1: 'empty' }
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'good': {
+				text: [_('岛上有些东西')],
+				loot: {
+					'shell': { min: 5, max: 15, chance: 0.8 },
+					'fish': { min: 3, max: 8, chance: 0.6 },
+					'salvage': { min: 2, max: 6, chance: 0.4 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'empty': {
+				text: [_('岛上什么也没有')],
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			}
+		}
+	},
+
+	"deep_wreck": {  // 深海沉船
+		title: _('深海沉船'),
+		scenes: {
+			'start': {
+				text: [
+					_('海底有沉船的影子'),
+					_('可以潜下去看看')
+				],
+				notification: _('深海沉船'),
+				buttons: {
+					'dive': {
+						text: _('潜水'),
+						nextScene: { 0.4: 'good', 0.8: 'okay', 1: 'danger' }
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'good': {
+				text: [_('你找到了珍贵的货物！')],
+				loot: {
+					'gold': { min: 10, max: 25, chance: 1 },
+					'gem': { min: 1, max: 3, chance: 0.6 },
+					'salvage': { min: 10, max: 20, chance: 0.8 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'okay': {
+				text: [_('你找到了一些东西')],
+				loot: {
+					'salvage': { min: 5, max: 12, chance: 1 },
+					'rope': { min: 2, max: 5, chance: 0.5 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			},
+			'danger': {
+				text: [_('氧气不足！你勉强浮出水面')],
+				damage: 3,
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			}
+		}
+	},
+
+	"mystery": {  // 神秘地点
+		title: _('神秘地点'),
+		scenes: {
+			'start': {
+				text: [
+					_('奇怪的能量波动'),
+					_('空气中弥漫着神秘的气息')
+				],
+				notification: _('神秘的能量波动'),
+				buttons: {
+					'investigate': {
+						text: _('调查'),
+						nextScene: 'investigate'
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'investigate': {
+				text: [
+					_('你发现了一个古老的传送装置'),
+					_('它似乎还能运作...')
+				],
+				buttons: {
+					'activate': {
+						text: _('激活'),
+						nextScene: 'activate'
+					},
+					'leave': {
+						text: _('离开'),
+						nextScene: 'end'
+					}
+				}
+			},
+			'activate': {
+				text: [
+					_('传送装置发出刺眼的光芒！'),
+					_('你获得了神秘的力量')
+				],
+				onLoad: function() {
+					$SM.addPerk('mysterious_power');
+					$SM.add('game.rescue_progress', 2);
+				},
+				loot: {
+					'charm': { min: 1, max: 2, chance: 1 }
+				},
+				buttons: {
+					'leave': { text: _('离开'), nextScene: 'end' }
+				}
+			}
+		}
 	}
 };

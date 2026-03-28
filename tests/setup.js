@@ -85,7 +85,17 @@ global.World = {
     BOREHOLE: 'B',
     BATTLEFIELD: 'F',
     CACHE: 'U',
-    EXECUTIONER: 'X'
+    EXECUTIONER: 'X',
+    // 新增岛屿地标
+    FRESH_WATER: 'D',
+    ABANDONED_CAMP: 'M',
+    SHIPWRECK: 'K',
+    NATIVE_VILLAGE: 'N',
+    RUINS: 'R',
+    LIGHTHOUSE: 'L',
+    ISLAND: 'J',
+    DEEP_WRECK: 'T',
+    MYSTERY: '?'
   },
 
   TerrainProperties: {
@@ -96,6 +106,19 @@ global.World = {
     5: { name: '山地', color: '#6c3483', moveCost: 3, resources: ['stone', 'iron', 'gem'], danger: 0.3, visionBonus: 2 },
     6: { name: '浅水', color: '#5dade2', moveCost: 2, resources: ['fish'], danger: 0.1, visionBonus: 0, requires: 'raft' },
     7: { name: '深海', color: '#2471a3', moveCost: 3, resources: ['fish', 'salvage'], danger: 0.4, visionBonus: 0, requires: 'boat' }
+  },
+
+  LANDMARKS: {
+    'D': { num: 2, minRadius: 3, maxRadius: 8, scene: 'freshwater', label: '淡水潭' },
+    'V': { num: 3, minRadius: 5, maxRadius: 12, scene: 'cave', label: '洞穴' },
+    'M': { num: 2, minRadius: 10, maxRadius: 18, scene: 'abandoned_camp', label: '废弃营地' },
+    'K': { num: 3, minRadius: 8, maxRadius: 20, scene: 'shipwreck', label: '沉船' },
+    'N': { num: 1, minRadius: 15, maxRadius: 25, scene: 'native_village', label: '原住民村落' },
+    'R': { num: 2, minRadius: 20, maxRadius: 35, scene: 'ruins', label: '遗迹' },
+    'L': { num: 1, minRadius: 30, maxRadius: 40, scene: 'lighthouse', label: '灯塔' },
+    'J': { num: 3, minRadius: 15, maxRadius: 30, scene: 'small_island', label: '小岛', water: true },
+    'T': { num: 2, minRadius: 25, maxRadius: 45, scene: 'deep_wreck', label: '深海沉船', water: true },
+    '?': { num: 1, minRadius: 35, maxRadius: 45, scene: 'mystery', label: '神秘地点' }
   },
 
   getTerrainProbs: function(distance) {

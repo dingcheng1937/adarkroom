@@ -25,7 +25,17 @@ var World = {
     BOREHOLE: 'B',
     BATTLEFIELD: 'F',
     CACHE: 'U',
-    EXECUTIONER: 'X'
+    EXECUTIONER: 'X',
+    // 新增岛屿地标
+    FRESH_WATER: 'D',
+    ABANDONED_CAMP: 'M',
+    SHIPWRECK: 'K',
+    NATIVE_VILLAGE: 'N',
+    RUINS: 'R',
+    LIGHTHOUSE: 'L',
+    ISLAND: 'J',
+    DEEP_WRECK: 'T',
+    MYSTERY: '?'
   },
   TILE_PROBS: {},
 
@@ -90,7 +100,109 @@ var World = {
       requires: 'boat'  // 需要船
     }
   },
-  LANDMARKS: {},
+  LANDMARKS: {
+    // === 近距离地标 (探索初期) ===
+    'D': {  // FRESH_WATER
+      num: 2,
+      minRadius: 3,
+      maxRadius: 8,
+      scene: 'freshwater',
+      label: _('淡水潭'),
+      icon: '💧',
+      description: _('清澈的淡水潭')
+    },
+    'V': {  // CAVE - 保留原有
+      num: 3,
+      minRadius: 5,
+      maxRadius: 12,
+      scene: 'cave',
+      label: _('洞穴'),
+      icon: '🕳️',
+      description: _('黑暗的洞穴入口')
+    },
+
+    // === 中距离地标 ===
+    'M': {  // ABANDONED_CAMP
+      num: 2,
+      minRadius: 10,
+      maxRadius: 18,
+      scene: 'abandoned_camp',
+      label: _('废弃营地'),
+      icon: '🏕️',
+      description: _('看起来有人在这里待过')
+    },
+    'K': {  // SHIPWRECK
+      num: 3,
+      minRadius: 8,
+      maxRadius: 20,
+      scene: 'shipwreck',
+      label: _('沉船'),
+      icon: '🚢',
+      description: _('一艘搁浅的船')
+    },
+    'N': {  // NATIVE_VILLAGE
+      num: 1,
+      minRadius: 15,
+      maxRadius: 25,
+      scene: 'native_village',
+      label: _('原住民村落'),
+      icon: '🏘️',
+      description: _('远处有炊烟升起')
+    },
+
+    // === 远距离地标 ===
+    'R': {  // RUINS
+      num: 2,
+      minRadius: 20,
+      maxRadius: 35,
+      scene: 'ruins',
+      label: _('遗迹'),
+      icon: '🏛️',
+      description: _('古老的建筑遗迹')
+    },
+    'L': {  // LIGHTHOUSE
+      num: 1,
+      minRadius: 30,
+      maxRadius: 40,
+      scene: 'lighthouse',
+      label: _('灯塔'),
+      icon: '🗼',
+      description: _('废弃的灯塔')
+    },
+
+    // === 海域地标 (需要木筏) ===
+    'J': {  // ISLAND
+      num: 3,
+      minRadius: 15,
+      maxRadius: 30,
+      scene: 'small_island',
+      label: _('小岛'),
+      icon: '🏝️',
+      water: true,
+      description: _('远处的小岛')
+    },
+    'T': {  // DEEP_WRECK
+      num: 2,
+      minRadius: 25,
+      maxRadius: 45,
+      scene: 'deep_wreck',
+      label: _('深海沉船'),
+      icon: '⚓',
+      water: true,
+      description: _('海底有沉船的影子')
+    },
+
+    // === 特殊地标 ===
+    '?': {  // MYSTERY
+      num: 1,
+      minRadius: 35,
+      maxRadius: 45,
+      scene: 'mystery',
+      label: _('神秘地点'),
+      icon: '❓',
+      description: _('奇怪的能量波动')
+    }
+  },
   STICKINESS: 0.5, // 0 <= x <= 1
   LIGHT_RADIUS: 2,
   BASE_WATER: 10,

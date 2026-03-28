@@ -1,116 +1,167 @@
 // 地标系统测试
 
 describe('Landmark System', () => {
-    // 模拟地标类型
-    const Landmarks = {
-        'shipwreck': {
-            name: '沉船',
-            type: 'exploration',
-            minDistance: 5,
-            maxDistance: 20,
-            rewards: ['salvage', 'iron', 'gold'],
-            oneTime: true
-        },
-        'cave': {
-            name: '洞穴',
-            type: 'dungeon',
-            minDistance: 10,
-            maxDistance: 30,
-            rewards: ['stone', 'iron', 'gem'],
-            oneTime: false
-        },
-        'temple': {
-            name: '古庙',
-            type: 'special',
-            minDistance: 20,
-            maxDistance: 50,
-            rewards: ['gold', 'gem', 'charm'],
-            oneTime: true
-        },
-        'spring': {
-            name: '泉水',
-            type: 'resource',
-            minDistance: 5,
-            maxDistance: 15,
-            rewards: ['water'],
-            oneTime: false
-        },
-        'camp': {
-            name: '废弃营地',
-            type: 'exploration',
-            minDistance: 8,
-            maxDistance: 25,
-            rewards: ['wood', 'rope', 'medicine'],
-            oneTime: true
-        },
-        'lighthouse': {
-            name: '灯塔',
-            type: 'special',
-            minDistance: 15,
-            maxDistance: 40,
-            rewards: ['salvage', 'compass'],
-            oneTime: true
-        }
-    };
 
-    test('all landmarks have required properties', () => {
-        for (const id in Landmarks) {
-            const landmark = Landmarks[id];
-            expect(landmark.name).toBeDefined();
-            expect(landmark.type).toBeDefined();
-            expect(landmark.minDistance).toBeGreaterThan(0);
-            expect(landmark.maxDistance).toBeGreaterThan(landmark.minDistance);
-            expect(Array.isArray(landmark.rewards)).toBe(true);
-        }
+    describe('Landmark Constants', () => {
+        test('new landmark types are defined in TILE', () => {
+            expect(World.TILE.FRESH_WATER).toBe('D');
+            expect(World.TILE.ABANDONED_CAMP).toBe('M');
+            expect(World.TILE.SHIPWRECK).toBe('K');
+            expect(World.TILE.NATIVE_VILLAGE).toBe('N');
+            expect(World.TILE.RUINS).toBe('R');
+            expect(World.TILE.LIGHTHOUSE).toBe('L');
+            expect(World.TILE.ISLAND).toBe('J');
+            expect(World.TILE.DEEP_WRECK).toBe('T');
+            expect(World.TILE.MYSTERY).toBe('?');
+        });
+
+        test('landmark types are single characters', () => {
+            const landmarks = ['FRESH_WATER', 'ABANDONED_CAMP', 'SHIPWRECK',
+                             'NATIVE_VILLAGE', 'RUINS', 'LIGHTHOUSE',
+                             'ISLAND', 'DEEP_WRECK', 'MYSTERY'];
+            landmarks.forEach(key => {
+                expect(typeof World.TILE[key]).toBe('string');
+                expect(World.TILE[key].length).toBe(1);
+            });
+        });
+
+        test('landmark characters are unique', () => {
+            const chars = [];
+            const landmarks = ['VILLAGE', 'IRON_MINE', 'COAL_MINE', 'SULPHUR_MINE',
+                             'ROAD', 'HOUSE', 'CAVE', 'TOWN', 'CITY', 'OUTPOST',
+                             'SHIP', 'BOREHOLE', 'BATTLEFIELD', 'CACHE', 'EXECUTIONER',
+                             'FRESH_WATER', 'ABANDONED_CAMP', 'SHIPWRECK',
+                             'NATIVE_VILLAGE', 'RUINS', 'LIGHTHOUSE',
+                             'ISLAND', 'DEEP_WRECK', 'MYSTERY'];
+            landmarks.forEach(key => {
+                const char = World.TILE[key];
+                expect(chars).not.toContain(char);
+                chars.push(char);
+            });
+        });
     });
 
-    test('landmark names are in Chinese', () => {
-        for (const id in Landmarks) {
-            expect(/[\u4e00-\u9fa5]/.test(Landmarks[id].name)).toBe(true);
-        }
-    });
-
-    test('landmark types are valid', () => {
-        const validTypes = ['exploration', 'dungeon', 'special', 'resource'];
-        for (const id in Landmarks) {
-            expect(validTypes).toContain(Landmarks[id].type);
-        }
-    });
-
-    test('distance ranges are reasonable', () => {
-        for (const id in Landmarks) {
-            expect(Landmarks[id].minDistance).toBeLessThan(Landmarks[id].maxDistance);
-            expect(Landmarks[id].maxDistance).toBeLessThanOrEqual(100);
-        }
-    });
-
-    test('special landmarks are one-time only', () => {
-        for (const id in Landmarks) {
-            if (Landmarks[id].type === 'special') {
-                expect(Landmarks[id].oneTime).toBe(true);
+    describe('Landmark Definitions', () => {
+        test('all landmarks have required properties', () => {
+            for (var key in World.LANDMARKS) {
+                var landmark = World.LANDMARKS[key];
+                expect(landmark.num).toBeDefined();
+                expect(landmark.minRadius).toBeDefined();
+                expect(landmark.maxRadius).toBeDefined();
+                expect(landmark.scene).toBeDefined();
+                expect(landmark.label).toBeDefined();
             }
-        }
-    });
+        });
 
-    test('resource landmarks can be revisited', () => {
-        for (const id in Landmarks) {
-            if (Landmarks[id].type === 'resource') {
-                expect(Landmarks[id].oneTime).toBe(false);
+        test('landmark count is positive', () => {
+            for (var key in World.LANDMARKS) {
+                var landmark = World.LANDMARKS[key];
+                expect(landmark.num).toBeGreaterThan(0);
             }
-        }
+        });
+
+        test('radius ranges are valid', () => {
+            for (var key in World.LANDMARKS) {
+                var landmark = World.LANDMARKS[key];
+                expect(landmark.minRadius).toBeGreaterThan(0);
+                expect(landmark.maxRadius).toBeGreaterThan(landmark.minRadius);
+                expect(landmark.maxRadius).toBeLessThanOrEqual(World.RADIUS * 1.5);
+            }
+        });
+
+        test('landmark keys match TILE values', () => {
+            // 每个 LANDMARKS 的 key 应该是 TILE 中的某个值
+            for (var key in World.LANDMARKS) {
+                var found = false;
+                for (var tileKey in World.TILE) {
+                    if (World.TILE[tileKey] === key) {
+                        found = true;
+                        break;
+                    }
+                }
+                expect(found).toBe(true);
+            }
+        });
+
+        test('water landmarks have water property', () => {
+            // 水域地标应该标记为 water
+            expect(World.LANDMARKS['J'].water).toBe(true);
+            expect(World.LANDMARKS['T'].water).toBe(true);
+        });
+
+        test('land landmarks do not have water property', () => {
+            // 陆地地标不应有 water 属性
+            expect(World.LANDMARKS['D'].water).toBeFalsy();
+            expect(World.LANDMARKS['K'].water).toBeFalsy();
+            expect(World.LANDMARKS['L'].water).toBeFalsy();
+        });
     });
 
-    test('each landmark has at least one reward', () => {
-        for (const id in Landmarks) {
-            expect(Landmarks[id].rewards.length).toBeGreaterThan(0);
-        }
+    describe('Landmark Distribution', () => {
+        test('near landmarks have small radius', () => {
+            // 近距离地标
+            expect(World.LANDMARKS['D'].maxRadius).toBeLessThan(10);
+            expect(World.LANDMARKS['V'].maxRadius).toBeLessThan(15);
+        });
+
+        test('mid landmarks have medium radius', () => {
+            // 中距离地标
+            expect(World.LANDMARKS['M'].minRadius).toBeGreaterThanOrEqual(10);
+            expect(World.LANDMARKS['K'].minRadius).toBeGreaterThanOrEqual(8);
+            expect(World.LANDMARKS['N'].minRadius).toBeGreaterThanOrEqual(15);
+        });
+
+        test('far landmarks have large radius', () => {
+            // 远距离地标
+            expect(World.LANDMARKS['L'].minRadius).toBeGreaterThanOrEqual(25);
+            expect(World.LANDMARKS['?'].minRadius).toBeGreaterThanOrEqual(30);
+        });
+
+        test('total landmark count is reasonable', () => {
+            var total = 0;
+            for (var key in World.LANDMARKS) {
+                total += World.LANDMARKS[key].num;
+            }
+            // 总地标数量应该在合理范围内
+            expect(total).toBeGreaterThan(10);
+            expect(total).toBeLessThan(50);
+        });
     });
 
-    test('shipwreck is early game landmark', () => {
-        expect(Landmarks['shipwreck'].minDistance).toBeLessThan(10);
+    describe('Scene Names', () => {
+        test('all scenes have valid names', () => {
+            const validScenes = [
+                'freshwater', 'cave', 'abandoned_camp', 'shipwreck',
+                'native_village', 'ruins', 'lighthouse', 'small_island',
+                'deep_wreck', 'mystery'
+            ];
+
+            for (var key in World.LANDMARKS) {
+                var scene = World.LANDMARKS[key].scene;
+                expect(validScenes).toContain(scene);
+            }
+        });
+
+        test('scene names use snake_case', () => {
+            for (var key in World.LANDMARKS) {
+                var scene = World.LANDMARKS[key].scene;
+                // snake_case: 小写字母、数字、下划线
+                expect(scene).toMatch(/^[a-z][a-z0-9_]*$/);
+            }
+        });
     });
 
-    test('temple is late game landmark', () => {
-        expect(Landmarks['temple'].minDistance).toBeGreaterThan(15);
+    describe('Label Format', () => {
+        test('labels are strings', () => {
+            for (var key in World.LANDMARKS) {
+                expect(typeof World.LANDMARKS[key].label).toBe('string');
+            }
+        });
+
+        test('labels are non-empty', () => {
+            for (var key in World.LANDMARKS) {
+                expect(World.LANDMARKS[key].label.length).toBeGreaterThan(0);
+            }
+        });
     });
 });
