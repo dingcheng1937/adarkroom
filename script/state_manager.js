@@ -20,6 +20,49 @@ var StateManager = {
 
 	options: {},
 
+	// 路径解析：将 stateName 转换为键数组
+	// 支持 'stores.wood' 和 'stores["wood"]' 两种格式
+	_parsePath: function(stateName) {
+		return stateName.split(/[.\[\]'"]+/).filter(k => k);
+	},
+
+	// 获取嵌套属性
+	_getNestedProperty: function(obj, path) {
+		var keys = $SM._parsePath(path);
+		var current = obj;
+		for (var i = 0; i < keys.length; i++) {
+			if (current == null) return undefined;
+			current = current[keys[i]];
+		}
+		return current;
+	},
+
+	// 设置嵌套属性（自动创建父路径）
+	_setNestedProperty: function(obj, path, value) {
+		var keys = $SM._parsePath(path);
+		var current = obj;
+		for (var i = 0; i < keys.length - 1; i++) {
+			if (current[keys[i]] == null) {
+				current[keys[i]] = {};
+			}
+			current = current[keys[i]];
+		}
+		current[keys[keys.length - 1]] = value;
+	},
+
+	// 删除嵌套属性
+	_deleteNestedProperty: function(obj, path) {
+		var keys = $SM._parsePath(path);
+		var current = obj;
+		for (var i = 0; i < keys.length - 1; i++) {
+			if (current == null) return;
+			current = current[keys[i]];
+		}
+		if (current != null) {
+			delete current[keys[keys.length - 1]];
+		}
+	},
+
 	init: function(options) {
 		this.options = $.extend(
 				this.options,
@@ -74,13 +117,11 @@ var StateManager = {
 	//set single state
 	//if noEvent is true, the update event won't trigger, useful for setting multiple states first
 	set: function(stateName, value, noEvent) {
-		var fullPath = $SM.buildPath(stateName);
-
 		//make sure the value isn't over the engine maximum
 		if(typeof value == 'number' && value > $SM.MAX_STORE) value = $SM.MAX_STORE;
 
 		try{
-			eval('('+fullPath+') = value');
+			$SM._setNestedProperty(State, stateName, value);
 		} catch (e) {
 			//parent doesn't exist, so make parent
 			$SM.createState(stateName, value);
@@ -88,7 +129,7 @@ var StateManager = {
 
 		//stores values can not be negative
 		if(stateName.indexOf('stores') === 0 && $SM.get(stateName, true) < 0) {
-			eval('('+fullPath+') = 0');
+			$SM._setNestedProperty(State, stateName, 0);
 			Engine.log('WARNING: state:' + stateName + ' can not be a negative value. Set to 0 instead.');
 		}
 
@@ -158,15 +199,7 @@ var StateManager = {
 
 	//return state, undefined or 0
 	get: function(stateName, requestZero) {
-		var whichState = null;
-		var fullPath = $SM.buildPath(stateName);
-
-		//catch errors if parent of state doesn't exist
-		try{
-			eval('whichState = ('+fullPath+')');
-		} catch (e) {
-			whichState = undefined;
-		}
+		var whichState = $SM._getNestedProperty(State, stateName);
 
 		//prevents repeated if undefined, null, false or {}, then x = 0 situations
 		if((!whichState || whichState == {}) && requestZero) return 0;
@@ -177,13 +210,12 @@ var StateManager = {
 	//since set does not fail, we know state exists and can simply return the object
 	setget: function(stateName, value, noEvent){
 		$SM.set(stateName, value, noEvent);
-		return eval('('+$SM.buildPath(stateName)+')');
+		return $SM._getNestedProperty(State, stateName);
 	},
 
 	remove: function(stateName, noEvent) {
-		var whichState = $SM.buildPath(stateName);
 		try{
-			eval('(delete '+whichState+')');
+			$SM._deleteNestedProperty(State, stateName);
 		} catch (e) {
 			//it didn't exist in the first place
 			Engine.log('WARNING: Tried to remove non-existant state \''+stateName+'\'.');
