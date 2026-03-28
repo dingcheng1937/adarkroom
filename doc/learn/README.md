@@ -16,6 +16,14 @@
 
 ---
 
+## 实践练习
+
+| 文件 | 内容 | 更新日期 |
+|------|------|----------|
+| [practices/essential_knowledge_and_exercises.md](practices/essential_knowledge_and_exercises.md) | 必备知识与习题练习 | 2026-03-28 |
+
+---
+
 ## 开发计划
 
 详细的任务分解和开发计划请查看 [../plans/README.md](../plans/README.md)
